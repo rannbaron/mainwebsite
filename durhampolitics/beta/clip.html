@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>Clip Viewer — Durham Politics Tracker (Beta)</title>
+  <link rel="stylesheet" href="./assets/beta.css" />
+  <style>
+    .clip-shell { max-width: 1080px; margin: 22px auto 48px; padding: 0 18px; }
+    .clip-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    }
+    .clip-kicker {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px;
+    }
+    .clip-title { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.3; }
+    .clip-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-top: 10px; font-size: 12.5px; color: var(--muted);
+    }
+    .clip-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .clip-badge.warn {
+      background: rgba(245, 158, 11, 0.18); color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+    .clip-badge.green {
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .player-frame {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #04070f; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); margin-top: 16px;
+    }
+    .player-frame iframe, .player-frame #ytPlayerHost {
+      width: 100%; height: 100%; border: 0; display: block;
+    }
+    .clip-ended-banner {
+      display: none; margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0; font-size: 13px; font-weight: 600;
+      align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .clip-ended-banner.show { display: flex; }
+    .clip-progress-wrap {
+      margin-top: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px;
+    }
+    .clip-progress-top {
+      display: flex; justify-content: space-between; font-size: 11.5px;
+      color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums;
+    }
+    .clip-bar-bg {
+      height: 7px; background: #080d19; border-radius: 999px; overflow: hidden;
+    }
+    .clip-bar-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.2s linear;
+    }
+    .clip-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center;
+    }
+    .c-btn {
+      background: var(--surface-2); border: 1px solid var(--border-hi); color: #f1f5f9;
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .c-btn:hover { border-color: var(--accent); color: #fff; text-decoration: none; }
+    .c-btn.primary { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #e0f2fe; }
+    .c-btn.green { background: rgba(16, 185, 129, 0.18); border-color: var(--city); color: #a7f3d0; }
+    .c-btn.pdf { background: rgba(220, 38, 38, 0.18); border-color: #dc2626; color: #fecaca; }
+    .c-btn.yt { margin-left: auto; }
+    .clip-quote-box {
+      display: none; margin-top: 14px; padding: 11px 14px; border-radius: 10px;
+      background: var(--surface); border-left: 3px solid var(--accent);
+      font-size: 13px; color: #e2e8f0; line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div id="betaAuthOverlay">
+    <form class="auth-card" onsubmit="handleBetaAuth(event)">
+      <div class="auth-badge">&#128274; Admin Beta Preview</div>
+      <div class="auth-title">Durham Politics Tracker</div>
+      <div class="auth-desc">Sign in once as administrator (<code>rann</code>) to play exact meeting clips across tabs for 1 hour.</div>
+      <div class="auth-field">
+        <label for="betaUserInput">Username</label>
+        <input id="betaUserInput" type="text" autocomplete="username" value="rann" required />
+      </div>
+      <div class="auth-field">
+        <label for="betaPassInput">Master Password</label>
+        <input id="betaPassInput" type="password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="auth-btn">Open Clip Viewer</button>
+      <div id="betaAuthError"></div>
+    </form>
+  </div>
+
+  <div id="betaApp" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html">
+          <span>Durham Politics Tracker</span>
+          <span class="beta-tag">Clip Viewer</span>
+        </a>
+        <nav class="nav-right">
+          <a class="nav-link" href="./index.html">&larr; All Boards &amp; Terms</a>
+          <a class="nav-link" href="./development.html" style="color:#6ee7b7;border-color:rgba(16,185,129,0.45);">City Dev</a>
+          <a class="nav-link" href="./bocc.html" style="color:#fcd34d;border-color:rgba(245,158,11,0.45);">BOCC</a>
+          <a class="nav-link" href="./boe.html" style="color:#93c5fd;border-color:rgba(59,130,246,0.45);">DPS BoE</a>
+          <button class="nav-btn" onclick="betaSignOut()">Sign Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="clip-shell">
+      <section class="clip-card">
+        <div class="clip-kicker" id="clipKicker">Verified Durham Meeting Clip</div>
+        <h1 class="clip-title" id="clipTitle">Loading clip...</h1>
+        <div class="clip-meta" id="clipMeta"></div>
+
+        <div class="player-frame" id="playerFrame">
+          <div id="ytPlayerHost"></div>
+        </div>
+
+        <div class="clip-ended-banner" id="clipEndedBanner">
+          <span id="clipEndedText">Clip section ended.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="c-btn primary" onclick="clipReplay()">&#8634; Replay Clip</button>
+            <button class="c-btn green" onclick="clipContinue()">&#9654; Continue Watching Full Meeting</button>
+          </div>
+        </div>
+
+        <div class="clip-progress-wrap" id="clipProgressWrap" style="display:none;">
+          <div class="clip-progress-top">
+            <span id="clipTimeNow">00:00:00</span>
+            <span id="clipWindowLbl"></span>
+          </div>
+          <div class="clip-bar-bg"><div class="clip-bar-fill" id="clipBarFill"></div></div>
+        </div>
+
+        <div class="clip-controls" id="clipControls"></div>
+        <div class="clip-quote-box" id="clipQuoteBox"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./assets/auth.js"></script>
+  <script src="./assets/beta_clip.js"></script>
+</body>
+</html>

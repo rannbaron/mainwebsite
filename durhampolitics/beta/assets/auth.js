@@ -41,6 +41,7 @@
   }
 
   function lock(msg) {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     sessionStorage.removeItem(SESSION_KEY);
     const ov = document.getElementById("betaAuthOverlay");
     const app = document.getElementById("betaApp");
@@ -76,6 +77,7 @@
     const digest = await sha256Hex(SALT + ":" + pwd);
     if (digest === EXPECTED_HASH) {
       sessionStorage.setItem(SESSION_KEY, "valid");
+      try { localStorage.setItem(SESSION_KEY, "valid"); } catch (e) {}
       touch();
       if (err) err.style.display = "none";
       unlock();
@@ -94,15 +96,21 @@
     }, { passive: true });
   });
 
+  function isSessionActive() {
+    try {
+      if (localStorage.getItem(SESSION_KEY) === "valid") return true;
+    } catch (e) {}
+    return sessionStorage.getItem(SESSION_KEY) === "valid";
+  }
+
   setInterval(() => {
-    if (sessionStorage.getItem(SESSION_KEY) === "valid" && (Date.now() - getLastActive() > IDLE_LIMIT_MS)) {
+    if (isSessionActive() && (Date.now() - getLastActive() > IDLE_LIMIT_MS)) {
       lock("Session timed out after 1 hour of inactivity.");
     }
   }, 10000);
 
   document.addEventListener("DOMContentLoaded", () => {
-    const active = sessionStorage.getItem(SESSION_KEY) === "valid";
-    if (active && (Date.now() - getLastActive() <= IDLE_LIMIT_MS)) {
+    if (isSessionActive() && (Date.now() - getLastActive() <= IDLE_LIMIT_MS)) {
       touch();
       unlock();
     } else {
