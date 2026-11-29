@@ -13,11 +13,11 @@ Data sources (City of Durham GIS MapServer backing Experience d96aee655e60439e9b
     https://webgis2.durhamnc.gov/server/rest/services/ProjectServices/Planning_ZoningCaseComments/MapServer/1
 
 Updates `durhampolitics/beta/data/development_cases.json` in place:
-  - Refreshes `gis` blocks on all linked decided City Council cases (using multi-token
-    Z <-> BDG Rosetta Stone + normalized project name matching) while preserving 100%
-    of votes, proffers, OnBase documents, and Planning Commission hearing clips.
-  - Rebuilds `pipeline_cases` (all active pre-Council cases) while preserving attached
-    Planning Commission hearing clips & Executive Summary PDFs.
+  - Refreshes `gis` blocks on all linked City Council (`cases`) and BOCC County (`extra_cases`)
+    cases using canonical zero-padded Z <-> BDG Rosetta Stone + OnBase alias + project name
+    matching, preserving 100% of votes, proffers, OnBase documents, and PC hearing clips.
+  - Rebuilds `pipeline_cases` (active pre-Council/pre-BOCC cases) AND `gis_archived` standalone
+    cards in `extra_cases` while preserving all BOCC votes and PC-only historical cases.
   - Only writes the file when substantive ArcGIS case data, lifecycle phases, statuses,
     linkages, or resident comments actually changed (unless `--force` is passed).
 
@@ -53,6 +53,7 @@ COMMENTS_LAYER_URL = "https://webgis2.durhamnc.gov/server/rest/services/ProjectS
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 DEFAULT_JSON_PATH = Path("durhampolitics/beta/data/development_cases.json")
+CASE_TOKEN_RE = re.compile(r"\b(BDG|TC|SC|Z|A|B|M|D)([0-2]\d)-?(\d{2,6})([A-Z])?\b", re.I)
 
 
 def fetch_json(url: str, timeout: int = 45, retries: int = 3, retry_delay: int = 10) -> Dict[str, Any]:
@@ -117,19 +118,26 @@ def _norm_case_num(cn: str) -> str:
 
 
 def _extract_case_tokens(text: str) -> List[str]:
-    """Extract normalized Durham Planning case codes (Z, BDG, TC, A, B, M, D) + base without trailing 'A'."""
+    """Extract canonical zero-padded Durham Planning case codes (Z, BDG, TC, A, B, M, D)."""
     if not text:
         return []
-    raw = re.findall(r"\b((?:BDG|TC|Z|A|B|M|D)\d{2}-?\d{4,5}[A-Z]?)\b", text.upper())
     out: List[str] = []
-    for tok in raw:
-        norm = tok.replace("-", "")
-        if norm not in out:
-            out.append(norm)
-        if norm.endswith("A") and len(norm) >= 8:
-            base = norm[:-1]
-            if base not in out:
-                out.append(base)
+    for m in CASE_TOKEN_RE.finditer(text.upper()):
+        prefix, yy, num, suffix = m.group(1), m.group(2), m.group(3), m.group(4) or ""
+        if prefix not in ("Z", "BDG", "TC") and len(num) < 4:
+            continue
+        if prefix in ("Z", "BDG", "TC") and len(num) < 3:
+            continue
+        num_int = int(num)
+        if num_int <= 0 or num_int > 9999:
+            continue
+        padded = f"{prefix}{yy}{num_int:05d}"
+        if suffix:
+            full = f"{padded}{suffix}"
+            if full not in out:
+                out.append(full)
+        if padded not in out:
+            out.append(padded)
     return out
 
 
@@ -138,12 +146,16 @@ def _norm_project_name(name: str) -> str:
         return ""
     s = name.lower()
     s = re.sub(
-        r"^(?:consolidated\s+annexation|zoning\s+map\s+change|unified\s+development\s+ordinance\s+text\s+amendment|annexation|rezoning)\s*[\-–—:]\s*",
+        r"^(?:public\s+hearing\s+(?:to\s+consider\s+)?|item\s+[\w\-]+[:\s]+|"
+        r"consolidated\s+annexation|zoning\s+map\s+change|unified\s+development\s+ordinance\s+text\s+amendment|"
+        r"udo\s+(?:text|map)\s+amendment|annexation|rezoning\s+ordinance|rezoning)\s*[\-–—:]*\s*",
         "",
         s,
     )
+    s = re.sub(r"\s*[\-–—]?\s*(?:rezoning\s+ordinance|rezoning|consistency\s+statement|statement\s+of\s+consistency|textual\s+development\s+plan|development\s+plan|ordinance).*$", "", s)
     s = re.sub(r"\([^)]*\)", " ", s)
-    s = re.sub(r"\b(?:z|bdg|tc|a|b|m)\d{2}-?\d{4,5}[a-z]?\b", " ", s)
+    s = re.sub(r"\b(?:bdg|tc|sc|z|a|b|m|d)\d{2}-?\d{2,6}[a-z]?\b", " ", s)
+    s = re.sub(r"\bi[\-\s]*(85|40|540|885)\b", r" \1 ", s)
     s = re.sub(r"[^a-z0-9\s]", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s if len(s) >= 6 else ""
@@ -199,6 +211,7 @@ def _substantive_fingerprint(payload: Dict[str, Any]) -> str:
         },
         "cases": payload.get("cases") or [],
         "pipeline_cases": payload.get("pipeline_cases") or [],
+        "extra_cases": payload.get("extra_cases") or [],
     }
     blob = json.dumps(snap, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -242,7 +255,7 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
     if len(cases_feats) == 0:
         raise RuntimeError("ArcGIS Layer 0 returned 0 features — aborting to protect existing dataset.")
 
-    # 1. Process & sort resident comments (matching beta_site_generator.py ORDER BY submit_date DESC, object_id DESC)
+    # 1. Process & sort resident comments (matching beta_site_generator.py)
     raw_comments: List[Dict[str, Any]] = []
     for cf in comment_feats:
         a = cf.get("attributes") or {}
@@ -288,23 +301,35 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
         if rc["cn_norm"]:
             comm_by_cn[rc["cn_norm"]].append(rc["obj"])
 
-    # 2. Index existing decided City Council cases AND Planning Commission hearings for Rosetta Stone matching
+    # 2. Index existing City Council cases, BOCC cases, AND Planning Commission hearings
     updated = copy.deepcopy(existing)
     cases_list: List[Dict[str, Any]] = updated.get("cases") or []
+    existing_extra: List[Dict[str, Any]] = updated.get("extra_cases") or []
+    bocc_cases = [e for e in existing_extra if e.get("kind") == "bocc"]
+    pc_only_cases = [e for e in existing_extra if e.get("kind") == "pc_only"]
+    prev_gis_archived = [e for e in existing_extra if e.get("kind") == "gis_archived"]
 
-    # Sort priority matches DB: ORDER BY vote_date DESC, id DESC (cases_list is already in that order)
     dev_by_tok: Dict[str, int] = {}
-    dev_by_name: Dict[str, int] = {}
+    dev_by_name: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
     dev_by_oid: Dict[int, int] = {}
+    bocc_by_oid: Dict[int, List[str]] = defaultdict(list)
+    bocc_by_tok: Dict[str, str] = {}
+    bocc_by_name: Dict[str, List[Tuple[str, int]]] = defaultdict(list)
     pc_by_tok: Dict[str, Dict[str, Any]] = {}
     pc_by_oid: Dict[int, Dict[str, Any]] = {}
 
     for c in cases_list:
         cid = c["id"]
+        cyear = int(c["year"]) if c.get("year") else 2024
         gis_prev = c.get("gis") or {}
         if gis_prev.get("oid") is not None:
             dev_by_oid.setdefault(int(gis_prev["oid"]), cid)
-        tok_sources = [c.get("case_num") or "", c.get("name") or "", gis_prev.get("case_num") or ""]
+        tok_sources = [
+            c.get("case_num") or "",
+            c.get("name") or "",
+            " ".join(c.get("aliases") or []),
+            gis_prev.get("case_num") or "",
+        ]
         for ph in c.get("pc_hearings") or []:
             for pt in _extract_case_tokens(ph.get("case_num") or ""):
                 pc_by_tok.setdefault(pt, ph)
@@ -312,9 +337,24 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
             dev_by_tok.setdefault(tok, cid)
         nn = _norm_project_name(c.get("name") or "")
         if nn:
-            dev_by_name.setdefault(nn, cid)
+            dev_by_name[nn].append((cid, cyear))
 
-    for p in existing.get("pipeline_cases") or []:
+    for b in bocc_cases:
+        bid = b["id"]
+        byear = int(b["year"]) if b.get("year") else 2024
+        gis_prev = b.get("gis") or {}
+        if gis_prev.get("oid") is not None:
+            bocc_by_oid[int(gis_prev["oid"])].append(bid)
+        for tok in _extract_case_tokens(f"{b.get('case_num') or ''} {b.get('name') or ''} {gis_prev.get('case_num') or ''}"):
+            bocc_by_tok.setdefault(tok, bid)
+        nn = _norm_project_name(b.get("name") or "")
+        if nn:
+            bocc_by_name[nn].append((bid, byear))
+        for ph in b.get("pc_hearings") or []:
+            for pt in _extract_case_tokens(ph.get("case_num") or ""):
+                pc_by_tok.setdefault(pt, ph)
+
+    for p in (existing.get("pipeline_cases") or []) + prev_gis_archived:
         ph = p.get("pc_hearing")
         if ph:
             if p.get("oid") is not None:
@@ -322,8 +362,12 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
             for tok in _extract_case_tokens(f"{p.get('case_num') or ''} {ph.get('case_num') or ''}"):
                 pc_by_tok.setdefault(tok, ph)
 
-    # 3. Parse all ArcGIS Layer 0 features in exact DB export order:
-    #    ORDER BY CASE WHEN UPPER(case_status)='ACTIVE' THEN 0 ELSE 1 END, object_id DESC
+    for po in pc_only_cases:
+        for ph in po.get("pc_hearings") or []:
+            for pt in _extract_case_tokens(f"{ph.get('case_num') or ''} {ph.get('case_name') or ''}"):
+                pc_by_tok.setdefault(pt, ph)
+
+    # 3. Parse all ArcGIS Layer 0 features in exact DB export order
     parsed_arc: List[Dict[str, Any]] = []
     for feat in cases_feats:
         a = feat.get("attributes") or {}
@@ -393,26 +437,46 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
         key=lambda r: (0 if r["status"].upper() == "ACTIVE" else 1, -r["oid"])
     )
 
-    # 4. Link each ArcGIS record to decided cases OR active pre-Council pipeline
+    # 4. Link each ArcGIS record to City Council, BOCC, Active Pipeline, or Archived GIS
     gis_by_dev: Dict[int, Dict[str, Any]] = {}
+    gis_by_bocc: Dict[str, Dict[str, Any]] = {}
     pipeline_cases: List[Dict[str, Any]] = []
+    gis_archived_cases: List[Dict[str, Any]] = []
     status_counts: Counter = Counter()
     owned_dids = set(dev_by_oid.values())
+    owned_bids = {bid for bids in bocc_by_oid.values() for bid in bids}
+    claimed_pc_ids: set = set()
 
     for ar in parsed_arc:
         status_counts[ar["status"] or "Unknown"] += 1
-        # Only extract tokens from CASENO and ProjectName (Annexation field occasionally has staff typos)
         toks = _extract_case_tokens(f"{ar['cn']} {ar['pname']}")
         nn = _norm_project_name(ar["pname"])
+        t_years = [2000 + int(m.group(1)) for t in toks for m in [re.match(r"^(?:BDG|TC|SC|Z|A|B|M|D)(\d{2})", t)] if m]
+        ayear = max(t_years) if t_years else None
 
-        # Match decided case: prefer existing DB-verified oid linkage first, then unowned token/name match
+        # Match City Council case first (preserving existing DB-verified oid links + date window)
         did = dev_by_oid.get(ar["oid"])
         if did is None:
             cand = next((dev_by_tok[t] for t in toks if t in dev_by_tok), None)
             if cand is None and nn and nn in dev_by_name:
-                cand = dev_by_name[nn]
+                for cand_did, cand_vy in dev_by_name[nn]:
+                    if ayear is None or (ayear - 1 <= cand_vy <= ayear + 4):
+                        cand = cand_did
+                        break
             if cand is not None and cand not in owned_dids:
                 did = cand
+
+        # Match BOCC County case(s) (independent so shared oid across Council/BOCC is preserved)
+        bids = list(bocc_by_oid.get(ar["oid"], []))
+        if not bids and did is None:
+            cand_b = next((bocc_by_tok[t] for t in toks if t in bocc_by_tok), None)
+            if cand_b is None and nn and nn in bocc_by_name:
+                for cand_bid, cand_by in bocc_by_name[nn]:
+                    if ayear is None or (ayear - 1 <= cand_by <= ayear + 4):
+                        cand_b = cand_bid
+                        break
+            if cand_b is not None and cand_b not in owned_bids:
+                bids = [cand_b]
 
         g_obj = {
             "oid": ar["oid"],
@@ -439,28 +503,44 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
 
         if did is not None and did not in gis_by_dev:
             gis_by_dev[did] = g_obj
+        for bid in bids:
+            if bid not in gis_by_bocc:
+                gis_by_bocc[bid] = g_obj
 
-        if ar["status"].upper() != "ARCHIVE" and did is None:
+        if did is not None or bids:
+            continue
+
+        # Skip placeholder Example row
+        if ar["cn"].upper() == "Z8888888" or ar["pname"].strip().lower() == "example":
+            continue
+
+        if did is None and not bids:
+            status_u = ar["status"].upper()
+            cn_u = ar["cn"].upper()
             linked_pc = pc_by_oid.get(ar["oid"]) or next(
                 (pc_by_tok[t] for t in toks if t in pc_by_tok), None
             )
+            if linked_pc and linked_pc.get("id"):
+                claimed_pc_ids.add(linked_pc["id"])
             q_pipe = " ".join(
                 str(x or "")
                 for x in [
                     ar["cn"],
                     ar["pname"],
                     ar["status"],
+                    ar["ctype"],
                     ar["ez"],
                     ar["pz"],
                     ar["reids"],
                     ar["desc"],
+                    linked_pc["case_num"] if linked_pc else "",
                 ]
             ).lower()
-            pipeline_cases.append({
+            card_obj = {
                 "oid": ar["oid"],
                 "case_num": ar["cn"],
-                "name": ar["pname"] or ar["cn"] or "Active Rezoning Case",
-                "type": ar["ctype"] or "Zoning Map Change",
+                "name": ar["pname"] or ar["cn"] or "Rezoning Case",
+                "type": ar["ctype"] or ("Board of Adjustment" if status_u == "BOA" or cn_u.startswith("B2") else "Zoning Map Change"),
                 "status": ar["status"] or "Active",
                 "ez": ar["ez"],
                 "pz": ar["pz"],
@@ -478,10 +558,16 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
                 "comm_neu": ar["comm_neu"],
                 "top_comments": ar["top_comments"],
                 "pc_hearing": linked_pc,
-                "q": q_pipe[:700],
-            })
+                "q": q_pipe[:750],
+            }
+            if status_u != "ARCHIVE":
+                pipeline_cases.append(card_obj)
+            else:
+                card_obj["kind"] = "gis_archived"
+                card_obj["id"] = f"gis_{ar['oid']}"
+                gis_archived_cases.append(card_obj)
 
-    # 5. Apply refreshed `gis` blocks onto `cases_list`
+    # 5. Apply refreshed `gis` blocks onto City Council `cases_list` & BOCC `bocc_cases`
     for c in cases_list:
         g_obj = gis_by_dev.get(c["id"])
         c["gis"] = g_obj
@@ -492,12 +578,12 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
                 c["ez"] = g_obj["ez"]
             if not c.get("pz") and g_obj.get("pz"):
                 c["pz"] = g_obj["pz"]
-        # Rebuild `q` identically to beta_site_generator.py
         q_blob = " ".join(
             str(x or "")
             for x in [
                 c.get("name"),
                 c.get("case_num"),
+                " ".join(c.get("aliases") or []),
                 c.get("pr"),
                 c.get("applicant"),
                 c.get("firm"),
@@ -513,20 +599,58 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
                 g_obj["status"] if g_obj else "",
             ]
         ).lower()
-        c["q"] = q_blob[:800]
+        c["q"] = q_blob[:850]
+
+    for b in bocc_cases:
+        g_obj = gis_by_bocc.get(b["id"])
+        b["gis"] = g_obj
+        pc_list_b = b.get("pc_hearings") or []
+        q_bocc = " ".join(
+            str(x or "")
+            for x in [
+                b.get("name"),
+                b.get("case_num"),
+                "bocc county commissioners",
+                b.get("outcome"),
+                b.get("tally"),
+                b.get("notes"),
+                " ".join(b.get("ayes") or []),
+                " ".join(b.get("nays") or []),
+                g_obj["case_num"] if g_obj else "",
+                g_obj["reids"] if g_obj else "",
+                pc_list_b[0]["case_num"] if pc_list_b else "",
+            ]
+        ).lower()
+        b["q"] = q_bocc[:800]
+
+    # Drop any pc_only entry whose hearing just got claimed by a brand-new ArcGIS case
+    kept_pc_only = [
+        po for po in pc_only_cases
+        if not any(ph.get("id") in claimed_pc_ids for ph in (po.get("pc_hearings") or []))
+    ]
+    extra_cases = bocc_cases + gis_archived_cases + kept_pc_only
 
     # 6. Update summary counters
+    full_3way_count = (
+        sum(1 for c in cases_list if c.get("gis") and c.get("pc_hearings"))
+        + sum(1 for b in bocc_cases if b.get("gis") and b.get("pc_hearings"))
+    )
     summary = updated.setdefault("summary", {})
-    summary["gis_linked_count"] = len(gis_by_dev)
+    summary["gis_linked_count"] = len(gis_by_dev) + len(gis_by_bocc)
+    summary["full_3way_count"] = full_3way_count
     summary["active_pipeline_count"] = len(pipeline_cases)
+    summary["bocc_rezoning_count"] = len(bocc_cases)
+    summary["gis_archived_count"] = len(gis_archived_cases)
+    summary["pc_only_count"] = len(kept_pc_only)
+    summary["total_unified_cases"] = len(cases_list) + len(pipeline_cases) + len(extra_cases)
     summary["gis_comments_count"] = len(raw_comments)
     summary["gis_explorer_url"] = EXPERIENCE_URL
     updated["pipeline_cases"] = pipeline_cases
+    updated["extra_cases"] = extra_cases
 
     after_fp = _substantive_fingerprint(updated)
     changed = before_fp != after_fp
 
-    # Compute human-readable diff details
     after_pipe_by_oid = {p["oid"]: p for p in pipeline_cases}
     new_pipe = [
         f"{p['case_num']} ({p['name']})"
@@ -539,7 +663,7 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
         if oid not in after_pipe_by_oid
     ]
     comments_delta = len(raw_comments) - int(before_summary.get("gis_comments_count") or 0)
-    linked_delta = len(gis_by_dev) - int(before_summary.get("gis_linked_count") or 0)
+    linked_delta = (len(gis_by_dev) + len(gis_by_bocc)) - int(before_summary.get("gis_linked_count") or 0)
     pipe_delta = len(pipeline_cases) - int(before_summary.get("active_pipeline_count") or 0)
 
     diff_parts = []
@@ -568,8 +692,10 @@ def sync_development_json(json_path: Path, dry_run: bool = False, force: bool = 
         "after_fp": after_fp[:16],
         "arcgis_total_cases": len(parsed_arc),
         "status_counts": dict(status_counts),
-        "gis_linked_count": len(gis_by_dev),
+        "gis_linked_count": len(gis_by_dev) + len(gis_by_bocc),
+        "full_3way_count": full_3way_count,
         "active_pipeline_count": len(pipeline_cases),
+        "total_unified_cases": summary["total_unified_cases"],
         "gis_comments_count": len(raw_comments),
         "new_pipeline": new_pipe,
         "removed_pipeline": removed_pipe,
@@ -616,8 +742,9 @@ def main() -> int:
 
     print("\n=== Durham Rezoning Explorer (GitHub Sync) ===")
     print(f"  ArcGIS Total Cases:   {res['arcgis_total_cases']} | {res['status_counts']}")
-    print(f"  Linked Council Cases: {res['gis_linked_count']}")
+    print(f"  Linked Council/BOCC:  {res['gis_linked_count']} (Full 3-Way: {res['full_3way_count']})")
     print(f"  Active Pipeline:      {res['active_pipeline_count']}")
+    print(f"  Unified Cases Total:  {res['total_unified_cases']}")
     print(f"  Resident Comments:    {res['gis_comments_count']}")
     print(f"  Fingerprint:          {res['before_fp']} -> {res['after_fp']}")
     print(f"  Changed:              {res['changed']} (wrote={res['wrote']}) | {res['diff_summary']}")
@@ -641,8 +768,9 @@ def main() -> int:
         "### Durham Rezoning Explorer (ArcGIS) 12-Hour Sync",
         "",
         f"- **Status:** {'Updated & deploying (`' + res['diff_summary'] + '`)' if res['wrote'] else 'No changes detected (skipped commit)'}",
+        f"- **Unified Searchable Cases:** {res['total_unified_cases']}",
         f"- **ArcGIS Total Cases:** {res['arcgis_total_cases']} (`{json.dumps(res['status_counts'])}`)",
-        f"- **Linked Council Cases:** {res['gis_linked_count']}",
+        f"- **Linked Council/BOCC Cases:** {res['gis_linked_count']} (**Full 3-Way:** {res['full_3way_count']})",
         f"- **Active Pre-Council Pipeline:** {res['active_pipeline_count']}",
         f"- **Resident Public Comments:** {res['gis_comments_count']}",
     ]

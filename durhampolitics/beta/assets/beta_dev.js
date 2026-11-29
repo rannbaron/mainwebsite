@@ -1,7 +1,8 @@
 /* Interactive Development Decision Patterns & Council Member Evolution Explorer */
 (function () {
   let DEV_DATA = null;
-  let ACTIVE_TAB = "criteria";
+  let UNIFIED_CASES = [];
+  let ACTIVE_TAB = "cases";
   let SELECTED_MEMBERS = new Set();
   let OPEN_CASES = new Set();
   let OPEN_PIPE = new Set();
@@ -65,23 +66,92 @@
     return true;
   }
 
+  function buildUnifiedCases() {
+    const out = [];
+    (DEV_DATA.cases || []).forEach(c => {
+      out.push({
+        _key: "cc_" + c.id,
+        _stage: "council",
+        _hasGis: Boolean(c.gis),
+        _hasPc: Boolean(c.pc_hearings && c.pc_hearings.length),
+        _hasFinal: true,
+        _is3way: Boolean(c.gis && c.pc_hearings && c.pc_hearings.length),
+        _date: c.date || "",
+        _year: c.year || null,
+        _name: (c.name || "").toLowerCase(),
+        _cn: [c.case_num || "", ...(c.aliases || []), c.gis ? c.gis.case_num || "" : ""].join(" ").toLowerCase(),
+        _q: (c.q || "").toLowerCase(),
+        raw: c,
+      });
+    });
+    (DEV_DATA.pipeline_cases || []).forEach(p => {
+      const pcDate = (p.pc_hearing && p.pc_hearing.date) || "";
+      const yrMatch = (pcDate || (p.phases && (p.phases.cc || p.phases.pc || p.phases.app)) || "").match(/\b(20\d{2})\b/);
+      const yr = yrMatch ? parseInt(yrMatch[1], 10) : 2026;
+      out.push({
+        _key: "pl_" + p.oid,
+        _stage: "pipeline",
+        _hasGis: true,
+        _hasPc: Boolean(p.pc_hearing),
+        _hasFinal: false,
+        _is3way: false,
+        _date: pcDate || "2026-12-31",
+        _year: yr,
+        _name: (p.name || "").toLowerCase(),
+        _cn: (p.case_num || "").toLowerCase(),
+        _q: (p.q || "").toLowerCase(),
+        raw: p,
+      });
+    });
+    (DEV_DATA.extra_cases || []).forEach(e => {
+      const kind = e.kind || "pc_only";
+      const hasGis = kind === "gis_archived" ? true : Boolean(e.gis);
+      const pcArr = kind === "gis_archived" ? (e.pc_hearing ? [e.pc_hearing] : []) : (e.pc_hearings || []);
+      const hasPc = pcArr.length > 0;
+      const hasFinal = kind === "bocc";
+      const dt = e.date || (pcArr[0] && pcArr[0].date) || "";
+      const yr = e.year || (dt && /^\d{4}/.test(dt) ? parseInt(dt.slice(0, 4), 10) : null);
+      out.push({
+        _key: "ex_" + e.id,
+        _stage: kind,
+        _hasGis: hasGis,
+        _hasPc: hasPc,
+        _hasFinal: hasFinal,
+        _is3way: Boolean(hasGis && hasPc && hasFinal),
+        _date: dt,
+        _year: yr,
+        _name: (e.name || "").toLowerCase(),
+        _cn: [e.case_num || "", e.gis ? e.gis.case_num || "" : ""].join(" ").toLowerCase(),
+        _q: (e.q || "").toLowerCase(),
+        raw: e,
+      });
+    });
+    // Default order: newest dated cases first, with active pipeline right near the top
+    out.sort((a, b) => {
+      if (a._date !== b._date) return (b._date || "").localeCompare(a._date || "");
+      return (b._is3way ? 1 : 0) - (a._is3way ? 1 : 0);
+    });
+    UNIFIED_CASES = out;
+  }
+
   window.__onBetaAuthUnlocked = async function () {
     try {
       const resp = await fetch("./data/development_cases.json", { cache: "no-store" });
       DEV_DATA = await resp.json();
+      buildUnifiedCases();
       initControls();
       renderKpis();
       selectCurrentCouncil();
       renderCriteriaMatrix();
       renderCases();
     } catch (e) {
-      document.getElementById("criteriaMatrixWrap").innerHTML =
+      document.getElementById("casesList").innerHTML =
         `<div style="padding:20px;color:#fca5a5;">Failed to load development dataset: ${esc(e.message)}</div>`;
     }
   };
 
   function initControls() {
-    const years = Array.from(new Set((DEV_DATA.cases || []).map(c => c.year).filter(Boolean))).sort((a, b) => b - a);
+    const years = Array.from(new Set(UNIFIED_CASES.map(u => u._year).filter(Boolean))).sort((a, b) => b - a);
     const ySel = document.getElementById("caseYear");
     years.forEach(y => {
       const opt = document.createElement("option");
@@ -101,13 +171,35 @@
   function renderKpis() {
     const s = DEV_DATA.summary || {};
     document.getElementById("devKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Development Cases</div><div class="kpi-val" style="color:#6ee7b7;">${s.cases_count || 0}</div><div class="kpi-sub">${s.voted_cases_count || 0} with official votes</div></div>
-      <div class="kpi"><div class="kpi-lbl">Contested Cases</div><div class="kpi-val" style="color:#fcd34d;">${s.contested_cases_count || 0}</div><div class="kpi-sub">${s.denied_cases_count || 0} denied by Council</div></div>
-      <div class="kpi"><div class="kpi-lbl">GIS &amp; PC Lifecycle</div><div class="kpi-val" style="color:#c4b5fd;">${s.gis_linked_count || 0} <span style="font-size:14px;opacity:.75;">GIS</span></div><div class="kpi-sub">${s.pc_linked_count || 0} w/ PC video &bull; ${s.active_pipeline_count || 0} active pre-Council</div></div>
-      <div class="kpi"><div class="kpi-lbl">Resident GIS Comments</div><div class="kpi-val" style="color:#38bdf8;">${(s.gis_comments_count || 0).toLocaleString()}</div><div class="kpi-sub">Synced from Durham Rezoning Explorer</div></div>
-      <div class="kpi"><div class="kpi-lbl">Supporting PDFs Linked</div><div class="kpi-val" style="color:#fca5a5;">${(s.docs_linked_count || 0).toLocaleString()}</div><div class="kpi-sub">${(s.pdfs_extracted_count || 0).toLocaleString()} reports text-parsed</div></div>
+      <div class="kpi"><div class="kpi-lbl">All Unified Cases</div><div class="kpi-val" style="color:#6ee7b7;">${(s.total_unified_cases || UNIFIED_CASES.length).toLocaleString()}</div><div class="kpi-sub">${s.cases_count || 0} Council &bull; ${s.bocc_rezoning_count || 0} BOCC &bull; ${s.active_pipeline_count || 0} Active &bull; ${s.pc_only_count || 0} PC-only</div></div>
+      <div class="kpi"><div class="kpi-lbl">Full 3-Stage Linked</div><div class="kpi-val" style="color:#c4b5fd;">${s.full_3way_count || 0}</div><div class="kpi-sub">ArcGIS GIS + PC Video + Council/BOCC Vote</div></div>
+      <div class="kpi"><div class="kpi-lbl">PC Video Linked</div><div class="kpi-val" style="color:#38bdf8;">${s.pc_linked_count || 0}</div><div class="kpi-sub">${s.gis_linked_count || 0} Council/BOCC linked to GIS Explorer</div></div>
+      <div class="kpi"><div class="kpi-lbl">Resident GIS Comments</div><div class="kpi-val" style="color:#fcd34d;">${(s.gis_comments_count || 0).toLocaleString()}</div><div class="kpi-sub">Auto-synced every 12h via GitHub Actions</div></div>
+      <div class="kpi"><div class="kpi-lbl">Supporting OnBase PDFs</div><div class="kpi-val" style="color:#fca5a5;">${(s.docs_linked_count || 0).toLocaleString()}</div><div class="kpi-sub">${(s.pdfs_extracted_count || 0).toLocaleString()} reports text-parsed</div></div>
     `;
   }
+
+  window.onGlobalCaseSearch = function (val) {
+    const box = document.getElementById("caseSearch");
+    if (box && box.value !== val) box.value = val;
+    if (ACTIVE_TAB !== "cases") setDevTab("cases");
+    CASES_LIMIT = 40;
+    renderCases();
+  };
+
+  window.syncFromCaseSearch = function (val) {
+    const gbox = document.getElementById("globalCaseSearch");
+    if (gbox && gbox.value !== val) gbox.value = val;
+    CASES_LIMIT = 40;
+    renderCases();
+  };
+
+  window.quickFilterStage = function (stage) {
+    resetCaseFilters(false);
+    document.getElementById("caseStage").value = stage;
+    setDevTab("cases");
+    renderCases();
+  };
 
   window.setDevTab = function (tab) {
     ACTIVE_TAB = tab;
@@ -206,6 +298,7 @@
 
   window.drillIntoCell = function (memberName, critKey, contestedOnly) {
     resetCaseFilters(false);
+    document.getElementById("caseStage").value = "council";
     document.getElementById("caseMember").value = memberName;
     const col = CRITERIA_COLS.find(c => c.key === critKey);
     if (col && col.filter) {
@@ -341,6 +434,9 @@
 
   window.resetCaseFilters = function (doRender = true) {
     document.getElementById("caseSearch").value = "";
+    const gbox = document.getElementById("globalCaseSearch");
+    if (gbox) gbox.value = "";
+    document.getElementById("caseStage").value = "";
     document.getElementById("caseYear").value = "";
     document.getElementById("caseMember").value = "";
     document.getElementById("caseVoteCast").value = "";
@@ -353,9 +449,10 @@
     if (doRender) renderCases();
   };
 
-  window.toggleCaseCard = function (id) {
-    if (OPEN_CASES.has(id)) OPEN_CASES.delete(id);
-    else OPEN_CASES.add(id);
+  window.toggleCaseCard = function (key) {
+    const k = String(key);
+    if (OPEN_CASES.has(k)) OPEN_CASES.delete(k);
+    else OPEN_CASES.add(k);
     renderCases();
   };
 
@@ -364,9 +461,44 @@
     renderCases();
   };
 
+  function renderStageBar(u) {
+    const gisCls = u._hasGis ? "gis-on" : "";
+    const pcCls = u._hasPc ? "pc-on" : "";
+    const isBocc = u._stage === "bocc";
+    const finalCls = u._hasFinal ? (isBocc ? "bocc-on" : "cc-on") : "";
+    const finalLbl = isBocc ? "3. BOCC County Vote" : "3. City Council";
+    return `
+      <div class="stage-bar">
+        <span class="stage-node ${gisCls}">${u._hasGis ? "&#10003; " : ""}1. Rezoning Explorer</span>
+        <span class="stage-arrow">&rarr;</span>
+        <span class="stage-node ${pcCls}">${u._hasPc ? "&#10003; " : ""}2. Planning Comm.</span>
+        <span class="stage-arrow">&rarr;</span>
+        <span class="stage-node ${finalCls}">${u._hasFinal ? "&#10003; " : ""}${finalLbl}</span>
+      </div>
+    `;
+  }
+
+  function renderPcHearingsBlock(pcList) {
+    return (pcList || []).map(ph => `
+      <div style="margin-bottom:8px;padding:9px 11px;border-radius:8px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.35);font-size:12px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+          <strong style="color:#ddd6fe;">Planning Commission Hearing (${esc(ph.date)})${ph.case_num ? " &bull; " + esc(ph.case_num) : ""}${ph.rec ? " &mdash; " + esc(ph.rec) : ""}${ph.tally ? " (" + esc(ph.tally) + ")" : ""}</strong>
+          <span style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${ph.clip_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;padding:3px 8px;" href="${esc(ph.clip_url)}" target="_blank" rel="noopener">&#9654; Watch PC Video${ph.ts ? " @ " + esc(ph.ts) : ""}</a>` : ""}
+            ${ph.pdf_url ? `<a class="doc-link" style="border-color:#dc2626;color:#fca5a5;padding:3px 8px;" href="${esc(ph.pdf_url)}" target="_blank" rel="noopener">&#128196; PC Summary PDF</a>` : ""}
+          </span>
+        </div>
+        ${ph.summary ? `<div style="color:#cbd5e1;">${esc(ph.summary)}</div>` : ""}
+        ${ph.proffers ? `<div style="color:#94a3b8;font-size:11.5px;margin-top:4px;"><strong>PC Proffers Discussed:</strong> ${esc(ph.proffers)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
   window.renderCases = function () {
     if (!DEV_DATA) return;
     const q = (document.getElementById("caseSearch").value || "").trim().toLowerCase();
+    const qTokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const stage = document.getElementById("caseStage").value;
     const yr = document.getElementById("caseYear").value;
     const mem = document.getElementById("caseMember").value;
     const vcast = document.getElementById("caseVoteCast").value;
@@ -375,140 +507,317 @@
     const tier = document.getElementById("caseTier").value;
     const prof = document.getElementById("caseProfferFilter").value;
     const contestedOnly = document.getElementById("caseContestedOnly").checked;
+    const councilOnlyFilter = Boolean(mem || vcast || tier || (prof && !["has_gis", "has_pc_video", "has_gis_comments"].includes(prof)));
 
-    const filtered = (DEV_DATA.cases || []).filter(c => {
-      if (yr && String(c.year) !== yr) return false;
-      if (outc && c.outcome !== outc) return false;
-      if (pc && c.pc_rec !== pc) return false;
-      if (tier && c.tier !== tier) return false;
+    let filtered = UNIFIED_CASES.filter(u => {
+      if (stage === "3way" && !u._is3way) return false;
+      else if (stage && stage !== "3way" && u._stage !== stage) return false;
+
+      if (yr && String(u._year || "") !== yr) return false;
+
+      const c = u.raw;
+      if (councilOnlyFilter && u._stage !== "council") return false;
+
+      if (outc) {
+        if (u._stage === "council") {
+          if (c.outcome !== outc) return false;
+        } else if (u._stage === "bocc") {
+          const oNorm = (c.outcome || "").toLowerCase();
+          if (outc === "Approved" && !(oNorm.includes("pass") || oNorm.includes("approv"))) return false;
+          if (outc === "Denied" && !(oNorm.includes("den") || oNorm.includes("fail"))) return false;
+          if (outc === "Continued" && !oNorm.includes("continu")) return false;
+        } else {
+          return false;
+        }
+      }
+
+      if (pc) {
+        const recVal = u._stage === "council" ? c.pc_rec
+          : (u._stage === "pc_only" ? c.pc_rec
+          : (u._stage === "pipeline" || u._stage === "gis_archived" ? (c.pc_hearing && c.pc_hearing.rec) || ""
+          : (c.pc_hearings && c.pc_hearings[0] && c.pc_hearings[0].rec) || ""));
+        if (recVal !== pc) return false;
+      }
+
       if (contestedOnly && !c.is_contested) return false;
-      if (mem) {
-        if (!c.mv || !c.mv[mem]) return false;
-        if (vcast && c.mv[mem] !== vcast) return false;
-      } else if (vcast) {
-        const vals = Object.values(c.mv || {});
-        if (!vals.includes(vcast)) return false;
+
+      if (u._stage === "council") {
+        if (tier && c.tier !== tier) return false;
+        if (mem) {
+          if (!c.mv || !c.mv[mem]) return false;
+          if (vcast && c.mv[mem] !== vcast) return false;
+        } else if (vcast) {
+          const vals = Object.values(c.mv || {});
+          if (!vals.includes(vcast)) return false;
+        }
       }
+
       if (prof) {
-        if (prof === "staff_consistent" && c.staff_con !== "Consistent") return false;
-        else if (prof === "staff_inconsistent" && c.staff_con !== "Inconsistent") return false;
-        else if (prof === "has_gis" && !c.gis) return false;
-        else if (prof === "has_pc_video" && !(c.pc_hearings && c.pc_hearings.length)) return false;
-        else if (prof === "has_gis_comments" && !(c.gis && c.gis.comm_cnt > 0)) return false;
-        else if (!["staff_consistent", "staff_inconsistent", "has_gis", "has_pc_video", "has_gis_comments"].includes(prof) && !caseMatchesCriterion(c, prof)) return false;
+        if (prof === "has_gis" && !u._hasGis) return false;
+        else if (prof === "has_pc_video" && !u._hasPc) return false;
+        else if (prof === "has_gis_comments") {
+          const cc = (u._stage === "pipeline" || u._stage === "gis_archived") ? (c.comm_cnt || 0) : (c.gis ? c.gis.comm_cnt || 0 : 0);
+          if (!(cc > 0)) return false;
+        } else if (u._stage === "council") {
+          if (prof === "staff_consistent" && c.staff_con !== "Consistent") return false;
+          else if (prof === "staff_inconsistent" && c.staff_con !== "Inconsistent") return false;
+          else if (!["staff_consistent", "staff_inconsistent"].includes(prof) && !caseMatchesCriterion(c, prof)) return false;
+        }
       }
-      if (q && !(c.q || "").includes(q)) return false;
+
+      if (qTokens.length) {
+        for (let i = 0; i < qTokens.length; i++) {
+          if (!u._q.includes(qTokens[i])) return false;
+        }
+      }
       return true;
     });
 
+    // When searching by text, float exact title / case-number matches & 3-way linked cases to the top!
+    if (qTokens.length) {
+      filtered = filtered.slice().sort((a, b) => {
+        const sa = (a._cn.includes(q) ? 8 : 0) + (a._name.includes(q) ? 5 : 0) + (a._is3way ? 3 : 0) + (a._hasGis ? 1 : 0) + (a._hasPc ? 1 : 0);
+        const sb = (b._cn.includes(q) ? 8 : 0) + (b._name.includes(q) ? 5 : 0) + (b._is3way ? 3 : 0) + (b._hasGis ? 1 : 0) + (b._hasPc ? 1 : 0);
+        if (sb !== sa) return sb - sa;
+        return (b._date || "").localeCompare(a._date || "");
+      });
+    }
+
     document.getElementById("caseCountLine").textContent =
-      `Showing ${Math.min(filtered.length, CASES_LIMIT)} of ${filtered.length} matching development cases (click any case to view full proffers & supporting OnBase PDFs)`;
+      `Showing ${Math.min(filtered.length, CASES_LIMIT)} of ${filtered.length} matching cases across all stages (click any card to view GIS parcel map, Planning Commission video, resident comments, votes & PDFs)`;
 
     const shown = filtered.slice(0, CASES_LIMIT);
     const listEl = document.getElementById("casesList");
 
     if (!shown.length) {
-      listEl.innerHTML = `<div class="card-box empty-msg">No development cases match the current filters.</div>`;
+      listEl.innerHTML = `<div class="card-box empty-msg">No development or rezoning cases match the current filters.</div>`;
       document.getElementById("casesMoreWrap").innerHTML = "";
       return;
     }
 
-    listEl.innerHTML = shown.map(c => {
-      const open = OPEN_CASES.has(c.id);
-      const pills = [];
-      if (c.case_num) pills.push(`<span class="p-pill info">${esc(c.case_num)}</span>`);
-      if (c.outcome) {
-        const cls = c.outcome === "Denied" ? "bad" : (c.is_contested ? "warn" : "");
-        pills.push(`<span class="p-pill ${cls}">Council: ${esc(c.outcome)}${c.tally ? " (" + esc(c.tally) + ")" : ""}</span>`);
-      }
-      if (c.pc_rec) {
-        pills.push(`<span class="p-pill ${c.pc_rec === "Denial" ? "bad" : "info"}">PC: ${esc(c.pc_rec)}${c.pc_tally ? " (" + esc(c.pc_tally) + ")" : ""}</span>`);
-      }
-      if (c.has_aff) {
-        let al = "Affordable Proffer";
-        if (c.aff_pct) al = `${c.aff_pct}% Afford.`;
-        else if (c.aff_units) al = `${c.aff_units} Afford. Units`;
-        if (c.aff_ami) al += ` @ ${c.aff_ami}% AMI`;
-        pills.push(`<span class="p-pill">${esc(al)}</span>`);
-      }
-      if (c.dps_usd) pills.push(`<span class="p-pill">DPS $${Number(c.dps_usd).toLocaleString()}</span>`);
-      if (c.post_pc) pills.push(`<span class="p-pill warn">Post-PC Proffers Added</span>`);
-      if (c.has_env || c.has_storm) pills.push(`<span class="p-pill">Env/Stormwater</span>`);
-      if (c.has_transit) pills.push(`<span class="p-pill">Transit/Sidewalk</span>`);
-      if (c.units) pills.push(`<span class="p-pill info">${c.units} units</span>`);
-      if (c.acres) pills.push(`<span class="p-pill info">${c.acres} ac</span>`);
-      if (c.gis) pills.push(`<span class="p-pill gis">&#128506; GIS Explorer (${esc(c.gis.status || "Linked")})</span>`);
-      if (c.gis && c.gis.comm_cnt > 0) pills.push(`<span class="p-pill warn">&#128172; ${c.gis.comm_cnt} GIS Comments (${c.gis.comm_opp} Opp / ${c.gis.comm_sup} Sup)</span>`);
-      if (c.pc_hearings && c.pc_hearings.length) pills.push(`<span class="p-pill gis">&#9654; PC Hearing Video (${esc(c.pc_hearings[0].date)})</span>`);
-      if (mem && c.mv && c.mv[mem]) {
-        pills.push(`<span class="p-pill ${c.mv[mem] === "NAY" ? "bad" : ""}">${esc(mem)}: ${c.mv[mem]}</span>`);
+    listEl.innerHTML = shown.map(u => {
+      const c = u.raw;
+      const open = OPEN_CASES.has(u._key);
+      const stageBar = renderStageBar(u);
+
+      if (u._stage === "council") {
+        const pills = [];
+        if (c.case_num) pills.push(`<span class="p-pill info">${esc(c.case_num)}</span>`);
+        if (c.aliases && c.aliases.length) pills.push(`<span class="p-pill info">${esc(c.aliases.slice(0, 2).join(" / "))}</span>`);
+        if (c.outcome) {
+          const cls = c.outcome === "Denied" ? "bad" : (c.is_contested ? "warn" : "");
+          pills.push(`<span class="p-pill ${cls}">Council: ${esc(c.outcome)}${c.tally ? " (" + esc(c.tally) + ")" : ""}</span>`);
+        }
+        if (c.pc_rec) {
+          pills.push(`<span class="p-pill ${c.pc_rec === "Denial" ? "bad" : "info"}">PC: ${esc(c.pc_rec)}${c.pc_tally ? " (" + esc(c.pc_tally) + ")" : ""}</span>`);
+        }
+        if (c.has_aff) {
+          let al = "Affordable Proffer";
+          if (c.aff_pct) al = `${c.aff_pct}% Afford.`;
+          else if (c.aff_units) al = `${c.aff_units} Afford. Units`;
+          if (c.aff_ami) al += ` @ ${c.aff_ami}% AMI`;
+          pills.push(`<span class="p-pill">${esc(al)}</span>`);
+        }
+        if (c.dps_usd) pills.push(`<span class="p-pill">DPS $${Number(c.dps_usd).toLocaleString()}</span>`);
+        if (c.post_pc) pills.push(`<span class="p-pill warn">Post-PC Proffers Added</span>`);
+        if (c.units) pills.push(`<span class="p-pill info">${c.units} units</span>`);
+        if (c.acres) pills.push(`<span class="p-pill info">${c.acres} ac</span>`);
+        if (c.gis && c.gis.comm_cnt > 0) pills.push(`<span class="p-pill warn">&#128172; ${c.gis.comm_cnt} GIS Comments (${c.gis.comm_opp} Opp / ${c.gis.comm_sup} Sup)</span>`);
+        if (mem && c.mv && c.mv[mem]) {
+          pills.push(`<span class="p-pill ${c.mv[mem] === "NAY" ? "bad" : ""}">${esc(mem)}: ${c.mv[mem]}</span>`);
+        }
+
+        let detHtml = "";
+        if (open) {
+          const profferLis = (c.proffers || []).map(p => `<li style="margin:3px 0;font-size:12px;color:#cbd5e1;">${esc(p)}</li>`).join("");
+          const docsHtml = (c.docs || []).map(d =>
+            `<a class="doc-link" href="${esc(d.u)}" target="_blank" rel="noopener"><span class="doc-cat">${esc(d.c)}</span>${esc(d.t)}</a>`
+          ).join("");
+          const ayesStr = (c.ayes || []).join(", ");
+          const naysStr = (c.nays || []).join(", ");
+          const gis = c.gis || null;
+          detHtml = `
+            <div class="case-details">
+              <div class="spec-grid">
+                <div class="spec-item"><div class="spec-lbl">Zoning Change</div><div>${esc(c.ez || "—")} &rarr; <strong>${esc(c.pz || "—")}</strong></div></div>
+                <div class="spec-item"><div class="spec-lbl">Tier / Place Type</div><div>${esc(c.tier || "—")}${c.place_type ? " &bull; " + esc(c.place_type) : ""}</div></div>
+                <div class="spec-item"><div class="spec-lbl">Applicant / Firm</div><div>${esc(c.applicant || "—")}${c.firm ? " (" + esc(c.firm) + ")" : ""}</div></div>
+                <div class="spec-item"><div class="spec-lbl">Staff Comp Plan${gis && gis.reids ? " / Parcel REIDs" : ""}</div><div>${esc(c.staff_con || "—")}${c.watershed ? " &bull; " + esc(c.watershed) : ""}${gis && gis.reids ? "<br/><span style='font-size:11px;color:var(--muted);'>REID: " + esc(gis.reids.slice(0, 60)) + "</span>" : ""}</div></div>
+              </div>
+              ${gis && gis.desc ? `<div style="margin-bottom:10px;font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:8px 11px;"><strong style="color:#c4b5fd;">ArcGIS Project Description:</strong> ${esc(gis.desc)}</div>` : ""}
+              ${gis ? renderPhasesHtml(gis.phases) : ""}
+              ${renderPcHearingsBlock(c.pc_hearings)}
+              ${gis ? renderGisCommentsHtml(gis.comm_cnt, gis.comm_sup, gis.comm_opp, gis.comm_neu, gis.top_comments) : ""}
+              ${ayesStr || naysStr ? `
+                <div style="margin-bottom:10px;padding:8px 11px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid var(--border);font-size:12px;">
+                  ${ayesStr ? `<div style="color:#6ee7b7;"><strong>Council Ayes:</strong> ${esc(ayesStr)}</div>` : ""}
+                  ${naysStr ? `<div style="color:#fca5a5;margin-top:2px;"><strong>Council Nays:</strong> ${esc(naysStr)}</div>` : ""}
+                </div>
+              ` : ""}
+              ${profferLis ? `
+                <div style="margin-bottom:10px;">
+                  <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#6ee7b7;margin-bottom:4px;">Extracted Proffers &amp; Commitments Exceeding UDO</div>
+                  <ul style="padding-left:18px;">${profferLis}</ul>
+                </div>
+              ` : ""}
+              <div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-bottom:4px;">Official GIS, Planning &amp; Supporting Documents (${(c.docs || []).length})</div>
+                <div class="doc-list">
+                  ${gis && gis.explorer_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;background:rgba(139,92,246,0.16);" href="${esc(gis.explorer_url)}" target="_blank" rel="noopener">&#128506; Open in Durham Rezoning Explorer &nearr;</a>` : ""}
+                  ${gis && gis.docs_url ? `<a class="doc-link" style="border-color:#38bdf8;color:#bae6fd;" href="${esc(gis.docs_url)}" target="_blank" rel="noopener">&#128193; Official Planning Case Files (ArcGIS)</a>` : ""}
+                  ${c.onbase_url ? `<a class="doc-link" style="border-color:var(--city);color:#6ee7b7;" href="${esc(c.onbase_url)}" target="_blank" rel="noopener">&#128279; Open OnBase Agenda</a>` : ""}
+                  ${c.pdf_url ? `<a class="doc-link" style="border-color:#dc2626;color:#fca5a5;" href="${esc(c.pdf_url)}" target="_blank" rel="noopener">&#128196; Council Executive Summary PDF</a>` : ""}
+                  ${docsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="case-card">
+            <div class="case-hdr" onclick="toggleCaseCard('${esc(u._key)}')">
+              <div>
+                <div class="case-title">${open ? "&#9662;" : "&#9656;"} ${esc(c.name)}</div>
+                <div class="case-meta">${esc(c.date || "")} &bull; ${esc(c.type || "")}${c.pr ? " &bull; PR# " + esc(c.pr) : ""}${c.gis && c.gis.case_num && c.gis.case_num !== c.case_num ? " &bull; GIS: " + esc(c.gis.case_num) : ""} &bull; ${(c.docs || []).length} supporting docs</div>
+                ${stageBar}
+              </div>
+            </div>
+            <div class="proffer-pills">${pills.join("")}</div>
+            ${detHtml}
+          </article>
+        `;
       }
 
-      let detHtml = "";
-      if (open) {
-        const profferLis = (c.proffers || []).map(p => `<li style="margin:3px 0;font-size:12px;color:#cbd5e1;">${esc(p)}</li>`).join("");
-        const docsHtml = (c.docs || []).map(d =>
-          `<a class="doc-link" href="${esc(d.u)}" target="_blank" rel="noopener"><span class="doc-cat">${esc(d.c)}</span>${esc(d.t)}</a>`
-        ).join("");
-        const ayesStr = (c.ayes || []).join(", ");
-        const naysStr = (c.nays || []).join(", ");
+      if (u._stage === "bocc") {
         const gis = c.gis || null;
-        const pcHtml = (c.pc_hearings || []).map(ph => `
-          <div style="margin-bottom:8px;padding:9px 11px;border-radius:8px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.35);font-size:12px;">
-            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
-              <strong style="color:#ddd6fe;">Planning Commission Hearing (${esc(ph.date)})${ph.rec ? " &mdash; " + esc(ph.rec) : ""}${ph.tally ? " (" + esc(ph.tally) + ")" : ""}</strong>
-              <span style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${ph.clip_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;padding:3px 8px;" href="${esc(ph.clip_url)}" target="_blank" rel="noopener">&#9654; Watch PC Video${ph.ts ? " @ " + esc(ph.ts) : ""}</a>` : ""}
-                ${ph.pdf_url ? `<a class="doc-link" style="border-color:#dc2626;color:#fca5a5;padding:3px 8px;" href="${esc(ph.pdf_url)}" target="_blank" rel="noopener">&#128196; PC Summary PDF</a>` : ""}
-              </span>
-            </div>
-            ${ph.summary ? `<div style="color:#cbd5e1;">${esc(ph.summary)}</div>` : ""}
-          </div>
-        `).join("");
-        detHtml = `
-          <div class="case-details">
-            <div class="spec-grid">
-              <div class="spec-item"><div class="spec-lbl">Zoning Change</div><div>${esc(c.ez || "—")} &rarr; <strong>${esc(c.pz || "—")}</strong></div></div>
-              <div class="spec-item"><div class="spec-lbl">Tier / Place Type</div><div>${esc(c.tier || "—")}${c.place_type ? " &bull; " + esc(c.place_type) : ""}</div></div>
-              <div class="spec-item"><div class="spec-lbl">Applicant / Firm</div><div>${esc(c.applicant || "—")}${c.firm ? " (" + esc(c.firm) + ")" : ""}</div></div>
-              <div class="spec-item"><div class="spec-lbl">Staff Comp Plan${gis && gis.reids ? " / Parcel REIDs" : ""}</div><div>${esc(c.staff_con || "—")}${c.watershed ? " &bull; " + esc(c.watershed) : ""}${gis && gis.reids ? "<br/><span style='font-size:11px;color:var(--muted);'>REID: " + esc(gis.reids.slice(0, 60)) + "</span>" : ""}</div></div>
-            </div>
-            ${gis && gis.desc ? `<div style="margin-bottom:10px;font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:8px 11px;"><strong style="color:#c4b5fd;">ArcGIS Project Description:</strong> ${esc(gis.desc)}</div>` : ""}
-            ${gis ? renderPhasesHtml(gis.phases) : ""}
-            ${pcHtml}
-            ${gis ? renderGisCommentsHtml(gis.comm_cnt, gis.comm_sup, gis.comm_opp, gis.comm_neu, gis.top_comments) : ""}
-            ${ayesStr || naysStr ? `
-              <div style="margin-bottom:10px;padding:8px 11px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid var(--border);font-size:12px;">
-                ${ayesStr ? `<div style="color:#6ee7b7;"><strong>Ayes:</strong> ${esc(ayesStr)}</div>` : ""}
-                ${naysStr ? `<div style="color:#fca5a5;margin-top:2px;"><strong>Nays:</strong> ${esc(naysStr)}</div>` : ""}
-              </div>
-            ` : ""}
-            ${profferLis ? `
-              <div style="margin-bottom:10px;">
-                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#6ee7b7;margin-bottom:4px;">Extracted Proffers &amp; Commitments Exceeding UDO</div>
-                <ul style="padding-left:18px;">${profferLis}</ul>
-              </div>
-            ` : ""}
-            <div>
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-bottom:4px;">Official GIS, Planning &amp; Supporting Documents (${(c.docs || []).length})</div>
+        const pills = [];
+        if (c.case_num) pills.push(`<span class="p-pill info">${esc(c.case_num)}</span>`);
+        pills.push(`<span class="p-pill warn">BOCC: ${esc(c.outcome || "Voted")}${c.tally ? " (" + esc(c.tally) + ")" : ""}</span>`);
+        if (c.pc_hearings && c.pc_hearings.length) {
+          const ph0 = c.pc_hearings[0];
+          pills.push(`<span class="p-pill info">PC: ${esc(ph0.rec || "Heard")}${ph0.tally ? " (" + esc(ph0.tally) + ")" : ""}</span>`);
+        }
+        if (gis && gis.acres) pills.push(`<span class="p-pill info">${gis.acres} ac</span>`);
+        if (gis && gis.comm_cnt > 0) pills.push(`<span class="p-pill warn">&#128172; ${gis.comm_cnt} GIS Comments (${gis.comm_opp} Opp / ${gis.comm_sup} Sup)</span>`);
+
+        let detHtml = "";
+        if (open) {
+          const ayesStr = (c.ayes || []).join(", ");
+          const naysStr = (c.nays || []).join(", ");
+          detHtml = `
+            <div class="case-details">
+              ${gis ? `
+                <div class="spec-grid">
+                  <div class="spec-item"><div class="spec-lbl">Zoning Change</div><div>${esc(gis.ez || "—")} &rarr; <strong>${esc(gis.pz || "—")}</strong></div></div>
+                  <div class="spec-item"><div class="spec-lbl">Parcel REIDs</div><div>${esc(gis.reids || "—")}</div></div>
+                  <div class="spec-item"><div class="spec-lbl">Acreage / GIS Status</div><div>${gis.acres != null ? gis.acres + " ac" : "—"} &bull; ${esc(gis.status || "—")}</div></div>
+                </div>
+              ` : ""}
+              ${gis && gis.desc ? `<div style="margin-bottom:10px;font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:8px 11px;"><strong style="color:#c4b5fd;">ArcGIS Project Description:</strong> ${esc(gis.desc)}</div>` : ""}
+              ${gis ? renderPhasesHtml(gis.phases) : ""}
+              ${renderPcHearingsBlock(c.pc_hearings)}
+              ${gis ? renderGisCommentsHtml(gis.comm_cnt, gis.comm_sup, gis.comm_opp, gis.comm_neu, gis.top_comments) : ""}
+              ${c.notes ? `<div style="margin-bottom:10px;font-size:12px;color:#cbd5e1;"><strong>BOCC Notes:</strong> ${esc(c.notes)}</div>` : ""}
+              ${ayesStr || naysStr ? `
+                <div style="margin-bottom:10px;padding:8px 11px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid var(--border);font-size:12px;">
+                  ${ayesStr ? `<div style="color:#6ee7b7;"><strong>BOCC Ayes:</strong> ${esc(ayesStr)}</div>` : ""}
+                  ${naysStr ? `<div style="color:#fca5a5;margin-top:2px;"><strong>BOCC Nays:</strong> ${esc(naysStr)}</div>` : ""}
+                </div>
+              ` : ""}
               <div class="doc-list">
                 ${gis && gis.explorer_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;background:rgba(139,92,246,0.16);" href="${esc(gis.explorer_url)}" target="_blank" rel="noopener">&#128506; Open in Durham Rezoning Explorer &nearr;</a>` : ""}
                 ${gis && gis.docs_url ? `<a class="doc-link" style="border-color:#38bdf8;color:#bae6fd;" href="${esc(gis.docs_url)}" target="_blank" rel="noopener">&#128193; Official Planning Case Files (ArcGIS)</a>` : ""}
-                ${c.onbase_url ? `<a class="doc-link" style="border-color:var(--city);color:#6ee7b7;" href="${esc(c.onbase_url)}" target="_blank" rel="noopener">&#128279; Open OnBase Agenda</a>` : ""}
-                ${c.pdf_url ? `<a class="doc-link" style="border-color:#dc2626;color:#fca5a5;" href="${esc(c.pdf_url)}" target="_blank" rel="noopener">&#128196; Council Executive Summary PDF</a>` : ""}
-                ${docsHtml}
+                ${c.clip_url ? `<a class="doc-link" style="border-color:#f59e0b;color:#fde68a;" href="${esc(c.clip_url)}" target="_blank" rel="noopener">&#9654; Watch BOCC Video${c.ts ? " @ " + esc(c.ts) : ""}</a>` : ""}
+                ${c.pdf_url ? `<a class="doc-link" style="border-color:#dc2626;color:#fca5a5;" href="${esc(c.pdf_url)}" target="_blank" rel="noopener">&#128196; BOCC Executive Summary PDF</a>` : ""}
               </div>
             </div>
+          `;
+        }
+
+        return `
+          <article class="case-card">
+            <div class="case-hdr" onclick="toggleCaseCard('${esc(u._key)}')">
+              <div>
+                <div class="case-title">${open ? "&#9662;" : "&#9656;"} ${esc(c.name)}</div>
+                <div class="case-meta">${esc(c.date || "")} &bull; Durham County Commissioners (BOCC) Rezoning</div>
+                ${stageBar}
+              </div>
+            </div>
+            <div class="proffer-pills">${pills.join("")}</div>
+            ${detHtml}
+          </article>
+        `;
+      }
+
+      if (u._stage === "pipeline" || u._stage === "gis_archived") {
+        const isArch = u._stage === "gis_archived";
+        const pills = [];
+        if (c.case_num) pills.push(`<span class="p-pill info">${esc(c.case_num)}</span>`);
+        pills.push(`<span class="p-pill ${isArch ? "warn" : ""}">${esc(c.status || (isArch ? "Archived GIS" : "Active"))}</span>`);
+        if (c.acres) pills.push(`<span class="p-pill info">${c.acres} ac</span>`);
+        if (c.pc_hearing) pills.push(`<span class="p-pill gis">&#9654; PC Hearing (${esc(c.pc_hearing.date)}${c.pc_hearing.rec ? ": " + esc(c.pc_hearing.rec) : ""})</span>`);
+        if (c.comm_cnt > 0) pills.push(`<span class="p-pill warn">&#128172; ${c.comm_cnt} GIS Comments (${c.comm_opp} Opp / ${c.comm_sup} Sup)</span>`);
+
+        let detHtml = "";
+        if (open) {
+          detHtml = `
+            <div class="case-details">
+              <div class="spec-grid">
+                <div class="spec-item"><div class="spec-lbl">Zoning Change</div><div>${esc(c.ez || "—")} &rarr; <strong>${esc(c.pz || "—")}</strong></div></div>
+                <div class="spec-item"><div class="spec-lbl">Parcel REIDs</div><div>${esc(c.reids || "—")}</div></div>
+                <div class="spec-item"><div class="spec-lbl">Coordinates (WGS84)</div><div>${c.lat != null ? c.lat.toFixed(5) + ", " + c.lng.toFixed(5) : "—"}</div></div>
+              </div>
+              ${c.desc ? `<div style="margin-bottom:10px;font-size:12px;color:#cbd5e1;">${esc(c.desc)}</div>` : ""}
+              ${renderPhasesHtml(c.phases)}
+              ${c.pc_hearing ? renderPcHearingsBlock([c.pc_hearing]) : ""}
+              ${renderGisCommentsHtml(c.comm_cnt, c.comm_sup, c.comm_opp, c.comm_neu, c.top_comments)}
+              <div class="doc-list">
+                ${c.explorer_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;background:rgba(139,92,246,0.16);" href="${esc(c.explorer_url)}" target="_blank" rel="noopener">&#128506; Open in Durham Rezoning Explorer &nearr;</a>` : ""}
+                ${c.docs_url ? `<a class="doc-link" style="border-color:#38bdf8;color:#bae6fd;" href="${esc(c.docs_url)}" target="_blank" rel="noopener">&#128193; Official Planning Case Files</a>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="case-card">
+            <div class="case-hdr" onclick="toggleCaseCard('${esc(u._key)}')">
+              <div>
+                <div class="case-title">${open ? "&#9662;" : "&#9656;"} ${esc(c.name)}</div>
+                <div class="case-meta">${isArch ? "Archived / Withdrawn Rezoning Explorer Case" : "Active Pre-Council Pipeline"} &bull; ${esc(c.type || "")}${c.phases && c.phases.pc ? " &bull; PC: " + esc(c.phases.pc) : ""}${c.phases && c.phases.cc ? " &bull; CC: " + esc(c.phases.cc) : ""}</div>
+                ${stageBar}
+              </div>
+              ${c.explorer_url ? `<a class="doc-link" style="border-color:#8b5cf6;color:#ddd6fe;padding:4px 9px;font-size:11.5px;" href="${esc(c.explorer_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">&#128506; Rezoning Map &nearr;</a>` : ""}
+            </div>
+            <div class="proffer-pills">${pills.join("")}</div>
+            ${detHtml}
+          </article>
+        `;
+      }
+
+      // pc_only standalone Planning Commission case
+      const pills = [];
+      if (c.case_num) pills.push(`<span class="p-pill info">${esc(c.case_num)}</span>`);
+      if (c.pc_rec) pills.push(`<span class="p-pill ${c.pc_rec === "Denial" ? "bad" : "info"}">PC: ${esc(c.pc_rec)}${c.pc_tally ? " (" + esc(c.pc_tally) + ")" : ""}</span>`);
+      if (c.pc_hearings && c.pc_hearings.length > 1) pills.push(`<span class="p-pill gis">${c.pc_hearings.length} PC Hearings</span>`);
+
+      let detHtml = "";
+      if (open) {
+        detHtml = `
+          <div class="case-details">
+            ${renderPcHearingsBlock(c.pc_hearings)}
           </div>
         `;
       }
 
       return `
         <article class="case-card">
-          <div class="case-hdr" onclick="toggleCaseCard(${c.id})">
+          <div class="case-hdr" onclick="toggleCaseCard('${esc(u._key)}')">
             <div>
               <div class="case-title">${open ? "&#9662;" : "&#9656;"} ${esc(c.name)}</div>
-              <div class="case-meta">${esc(c.date || "")} &bull; ${esc(c.type || "")}${c.pr ? " &bull; PR# " + esc(c.pr) : ""}${c.gis && c.gis.case_num && c.gis.case_num !== c.case_num ? " &bull; GIS: " + esc(c.gis.case_num) : ""} &bull; ${(c.docs || []).length} supporting docs</div>
+              <div class="case-meta">${esc(c.date || "")} &bull; Planning Commission Hearing Archive</div>
+              ${stageBar}
             </div>
           </div>
           <div class="proffer-pills">${pills.join("")}</div>

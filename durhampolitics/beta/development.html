@@ -82,6 +82,27 @@
     .comm-box { background:rgba(15,23,42,0.68); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:10px; }
     .comm-item { border-top:1px solid rgba(36,52,84,0.5); padding-top:7px; margin-top:7px; font-size:12px; color:#cbd5e1; }
     .comm-item:first-child { border-top:none; padding-top:0; margin-top:0; }
+    .unified-search-box {
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin:14px 0 4px; padding:12px 14px; border-radius:12px;
+      background:linear-gradient(135deg, rgba(139,92,246,0.14), rgba(16,185,129,0.12));
+      border:1px solid rgba(139,92,246,0.42);
+    }
+    .unified-search-box input {
+      flex:1; min-width:260px; background:#070c18; border:1px solid rgba(148,163,184,0.35);
+      color:#fff; padding:10px 14px; border-radius:9px; font-size:14px; font-weight:500;
+    }
+    .unified-search-box input:focus { outline:none; border-color:#a78bfa; box-shadow:0 0 0 2px rgba(167,139,250,0.22); }
+    .stage-bar { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:6px; }
+    .stage-node {
+      font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;
+      border:1px solid rgba(100,116,139,0.35); color:#64748b; background:rgba(15,23,42,0.45);
+    }
+    .stage-node.gis-on { background:rgba(139,92,246,0.22); border-color:rgba(139,92,246,0.55); color:#ddd6fe; }
+    .stage-node.pc-on { background:rgba(56,189,248,0.20); border-color:rgba(56,189,248,0.55); color:#bae6fd; }
+    .stage-node.cc-on { background:rgba(16,185,129,0.22); border-color:rgba(16,185,129,0.55); color:#6ee7b7; }
+    .stage-node.bocc-on { background:rgba(245,158,11,0.22); border-color:rgba(245,158,11,0.55); color:#fde68a; }
+    .stage-arrow { color:#475569; font-size:10px; font-weight:700; }
   </style>
 </head>
 <body>
@@ -128,18 +149,25 @@
           Tracks Durham development cases from start to finish&mdash;linking live <strong>Durham Rezoning Explorer (ArcGIS)</strong> parcels, 6-stage lifecycle milestones, and resident public comments with <strong>Durham Planning Commission</strong> hearing videos and <strong>City Council</strong> roll-call votes, OnBase Staff Reports, and proffer commitments.
           <a href="https://experience.arcgis.com/experience/d96aee655e60439e9b46856fd5106c06" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 10px;border-radius:8px;background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.5);color:#ddd6fe;font-size:12px;font-weight:700;text-decoration:none;">&#128506; Open Durham Rezoning Explorer (ArcGIS) &nearr;</a>
         </p>
+        <div class="unified-search-box">
+          <span style="font-size:13px;font-weight:800;color:#e2e8f0;white-space:nowrap;">&#128269; Track Any Case:</span>
+          <input id="globalCaseSearch" type="text" placeholder="Search ANY Durham case by name, Z#, BDG#, PR#, parcel REID, or applicant (ArcGIS + PC + City Council + BOCC)..." oninput="onGlobalCaseSearch(this.value)" />
+          <button class="nav-btn" onclick="quickFilterStage('3way')" style="border-color:rgba(139,92,246,0.55);color:#ddd6fe;">3-Stage Linked</button>
+          <button class="nav-btn" onclick="quickFilterStage('pipeline')" style="border-color:rgba(16,185,129,0.55);color:#6ee7b7;">Active Pipeline</button>
+          <button class="nav-btn" onclick="quickFilterStage('bocc')" style="border-color:rgba(245,158,11,0.55);color:#fde68a;">BOCC County</button>
+        </div>
         <div class="kpi-strip" id="devKpis"></div>
       </section>
 
       <div class="dev-tabs">
-        <button class="dev-tab active" data-tab="criteria" onclick="setDevTab('criteria')">1. Decision Criteria &amp; Proffer Sensitivity Matrix</button>
-        <button class="dev-tab" data-tab="evolution" onclick="setDevTab('evolution')">2. Member Evolution Over Time (2016&ndash;2026)</button>
-        <button class="dev-tab" data-tab="cases" onclick="setDevTab('cases')">3. Case Explorer, GIS &amp; PC Videos</button>
-        <button class="dev-tab" data-tab="pipeline" onclick="setDevTab('pipeline')">4. Active Rezoning Pipeline (ArcGIS Explorer)</button>
+        <button class="dev-tab active" data-tab="cases" onclick="setDevTab('cases')">1. All Cases Unified Tracker (GIS &rarr; PC &rarr; Council/BOCC)</button>
+        <button class="dev-tab" data-tab="criteria" onclick="setDevTab('criteria')">2. Council Decision Criteria Matrix</button>
+        <button class="dev-tab" data-tab="evolution" onclick="setDevTab('evolution')">3. Member Evolution (2016&ndash;2026)</button>
+        <button class="dev-tab" data-tab="pipeline" onclick="setDevTab('pipeline')">4. Active Pre-Council Pipeline</button>
       </div>
 
-      <!-- TAB 1: CRITERIA MATRIX -->
-      <section id="panel-criteria" class="dev-panel active">
+      <!-- TAB 2: CRITERIA MATRIX -->
+      <section id="panel-criteria" class="dev-panel">
         <div class="filter-bar">
           <strong style="font-size:12.5px;color:#e2e8f0;">Scope:</strong>
           <label><input type="checkbox" id="critContestedOnly" onchange="renderCriteriaMatrix()" /> Contested / Split Votes Only</label>
@@ -166,10 +194,19 @@
         <div class="criteria-table-wrap" id="evoTableWrap"></div>
       </section>
 
-      <!-- TAB 3: CASE EXPLORER -->
-      <section id="panel-cases" class="dev-panel">
+      <!-- TAB 1: ALL CASES UNIFIED TRACKER -->
+      <section id="panel-cases" class="dev-panel active">
         <div class="filter-bar">
-          <input id="caseSearch" type="text" placeholder="Search case name, Z#, PR#, applicant, proffer..." oninput="renderCases()" style="min-width:240px;" />
+          <input id="caseSearch" type="text" placeholder="Search ANY case name, Z#, BDG#, PR#, applicant, proffer..." oninput="syncFromCaseSearch(this.value)" style="min-width:250px;" />
+          <select id="caseStage" onchange="renderCases()">
+            <option value="">All Stages (ArcGIS + PC + Council + BOCC)</option>
+            <option value="3way">Full 3-Stage Linked (GIS + PC + Council/BOCC)</option>
+            <option value="council">City Council Cases (2016&ndash;2026)</option>
+            <option value="pipeline">Active Pre-Council Pipeline (ArcGIS)</option>
+            <option value="bocc">BOCC County Rezonings</option>
+            <option value="gis_archived">Archived / Withdrawn GIS Cases</option>
+            <option value="pc_only">Planning Commission-Only Cases</option>
+          </select>
           <select id="caseYear" onchange="renderCases()"><option value="">All Years</option></select>
           <select id="caseMember" onchange="renderCases()"><option value="">Any Council Member</option></select>
           <select id="caseVoteCast" onchange="renderCases()">
