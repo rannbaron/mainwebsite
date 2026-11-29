@@ -1,0 +1,55 @@
+name: NCGA Live Room Recorder (House, Senate & Committees)
+
+on:
+  schedule:
+    # Precheck every 15 min, ~6:00 AM - 11:45 PM ET, every day
+    - cron: '*/15 11-23 * * *'
+    - cron: '*/15 0-4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_record:
+        description: 'Skip precheck and run the recorder now'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  precheck:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+      events: ${{ steps.check.outputs.events }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: nc_politics_tracker/scripts
+      - name: Check NCGA schedule (stdlib only)
+        id: check
+        run: python3 nc_politics_tracker/scripts/ncga_live_recorder.py --check --out-dir /tmp/ncga
+
+  record:
+    needs: precheck
+    if: needs.precheck.outputs.should_run == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_record)
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: nc_politics_tracker/scripts
+      - name: Ensure ffmpeg + yt-dlp
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -m pip install --quiet --user yt-dlp || pipx install yt-dlp || true
+      - name: Record scheduled rooms -> GitHub Release assets (ncga-audio-YYYY-MM)
+        run: |
+          echo "Precheck events: ${{ needs.precheck.outputs.events }}"
+          python3 nc_politics_tracker/scripts/ncga_live_recorder.py --once --upload-release --out-dir "$RUNNER_TEMP/ncga"
