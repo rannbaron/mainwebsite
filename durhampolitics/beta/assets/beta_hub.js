@@ -214,6 +214,7 @@ function parseNaturalLanguageQuery(rawQ) {
   if (/\b(city council|municipal)\b/i.test(q)) intent.boardHint = "city";
   else if (/\b(bocc|county commissioner|county commissioners)\b/i.test(q)) intent.boardHint = "bocc";
   else if (/\b(dps|school board|board of education)\b/i.test(q)) intent.boardHint = "dps";
+  else if (/\bplanning\s+commission\b/i.test(q)) intent.boardHint = "planning";
   else if (/\bjccpc\b/i.test(q)) intent.boardHint = "jccpc";
   else if (/\bjoint\s+city[- ]county\b/i.test(q)) intent.boardHint = "joint_cc";
   else if (/\bjoint\s+bocc[-– ]boe\b/i.test(q)) intent.boardHint = "joint_bocc_boe";
@@ -588,7 +589,7 @@ function renderBoards() {
           : `${th.conflicts_count} debate${th.conflicts_count === 1 ? "" : "s"}`;
         return `<span class="pill pill-cat"><span class="topic-dot" style="background:${esc(th.color)};"></span>${esc(th.topic)} <span style="color:var(--muted);">(${meta})</span></span>`;
       }).join("");
-      const isJoint = b.id === "jccpc" || b.id === "joint_cc" || b.id === "joint_bocc_boe";
+      const isJoint = b.id === "planning" || b.id === "jccpc" || b.id === "joint_cc" || b.id === "joint_bocc_boe";
       const covHtml = t.coverage_note
         ? `<div style="margin-top:8px;font-size:11.5px;color:#fcd34d;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:7px;padding:5px 8px;">Archive note: ${esc(t.coverage_note)}</div>`
         : "";
@@ -623,7 +624,7 @@ function renderBoards() {
       `;
     }).join("") || `<div class="empty-msg">No terms match the active topic filter for this board.</div>`;
 
-    const isJointBoard = b.id === "jccpc" || b.id === "joint_cc" || b.id === "joint_bocc_boe";
+    const isJointBoard = b.id === "planning" || b.id === "jccpc" || b.id === "joint_cc" || b.id === "joint_bocc_boe";
     const yearTabsStrip = isJointBoard
       ? `<div class="term-switcher" style="margin-bottom:14px;">${terms.map(t => `<a class="tsw-pill" href="${esc(t.href + qSuffix)}"><strong>${esc(t.short_label)}</strong> <span style="color:var(--dim);">(${(t.kpis || {}).meetings_count || 0}m)</span></a>`).join("")}</div>`
       : "";
