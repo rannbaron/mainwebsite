@@ -74,6 +74,14 @@
     }
     .doc-link:hover { border-color:var(--accent); color:#fff; text-decoration:none; }
     .doc-cat { font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:4px; background:rgba(56,189,248,0.2); color:#7dd3fc; }
+    .p-pill.gis { background:rgba(139,92,246,0.18); color:#c4b5fd; border-color:rgba(139,92,246,0.45); }
+    .phase-strip { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+    .phase-step { background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:11px; }
+    .phase-step.done { border-color:rgba(16,185,129,0.45); }
+    .phase-lbl { font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--dim); }
+    .comm-box { background:rgba(15,23,42,0.68); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:10px; }
+    .comm-item { border-top:1px solid rgba(36,52,84,0.5); padding-top:7px; margin-top:7px; font-size:12px; color:#cbd5e1; }
+    .comm-item:first-child { border-top:none; padding-top:0; margin-top:0; }
   </style>
 </head>
 <body>
@@ -114,10 +122,11 @@
 
     <main class="wrap">
       <section class="hero">
-        <div class="hero-kicker">Durham City Council &bull; Official OnBase Supporting Docs + Roll-Call Votes (2016&ndash;2026)</div>
-        <h1>Development Decision Patterns &amp; Council Member Evolution</h1>
+        <div class="hero-kicker">Durham City Council &bull; Planning Commission &bull; Durham Rezoning Explorer (ArcGIS) &bull; OnBase Docs (2016&ndash;2026)</div>
+        <h1>Development Decision Patterns &amp; Full Rezoning Lifecycle</h1>
         <p class="hero-sub">
-          Tracks how individual Council members' voting behavior on Zoning Map Changes, Consolidated Annexations, and Development Plans evolved across terms&mdash;and how approval rates depend on concrete case criteria extracted from official Planning Staff Reports, Memos, and Proffer sheets (affordable housing AMI, DPS donations, environmental/stormwater/transit proffers, Planning Commission recommendations, and post-PC proffer sweetening).
+          Tracks Durham development cases from start to finish&mdash;linking live <strong>Durham Rezoning Explorer (ArcGIS)</strong> parcels, 6-stage lifecycle milestones, and resident public comments with <strong>Durham Planning Commission</strong> hearing videos and <strong>City Council</strong> roll-call votes, OnBase Staff Reports, and proffer commitments.
+          <a href="https://experience.arcgis.com/experience/d96aee655e60439e9b46856fd5106c06" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 10px;border-radius:8px;background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.5);color:#ddd6fe;font-size:12px;font-weight:700;text-decoration:none;">&#128506; Open Durham Rezoning Explorer (ArcGIS) &nearr;</a>
         </p>
         <div class="kpi-strip" id="devKpis"></div>
       </section>
@@ -125,7 +134,8 @@
       <div class="dev-tabs">
         <button class="dev-tab active" data-tab="criteria" onclick="setDevTab('criteria')">1. Decision Criteria &amp; Proffer Sensitivity Matrix</button>
         <button class="dev-tab" data-tab="evolution" onclick="setDevTab('evolution')">2. Member Evolution Over Time (2016&ndash;2026)</button>
-        <button class="dev-tab" data-tab="cases" onclick="setDevTab('cases')">3. Case Explorer &amp; Supporting Documents</button>
+        <button class="dev-tab" data-tab="cases" onclick="setDevTab('cases')">3. Case Explorer, GIS &amp; PC Videos</button>
+        <button class="dev-tab" data-tab="pipeline" onclick="setDevTab('pipeline')">4. Active Rezoning Pipeline (ArcGIS Explorer)</button>
       </div>
 
       <!-- TAB 1: CRITERIA MATRIX -->
@@ -199,6 +209,9 @@
             <option value="staff_inconsistent">Staff Inconsistent</option>
             <option value="annex">Annexation / Rural</option>
             <option value="large200">Large (200+ Units)</option>
+            <option value="has_gis">Linked to Durham Rezoning Explorer (GIS)</option>
+            <option value="has_pc_video">Has Planning Commission Video Hearing</option>
+            <option value="has_gis_comments">Has Resident Public Comments (GIS)</option>
           </select>
           <label><input type="checkbox" id="caseContestedOnly" onchange="renderCases()" /> Contested Only</label>
           <button class="nav-btn" onclick="resetCaseFilters()">Reset</button>
@@ -206,6 +219,23 @@
         <div id="caseCountLine" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></div>
         <div id="casesList"></div>
         <div id="casesMoreWrap" style="margin-top:14px;text-align:center;"></div>
+      </section>
+
+      <!-- TAB 4: ACTIVE REZONING PIPELINE (ARCGIS EXPLORER) -->
+      <section id="panel-pipeline" class="dev-panel">
+        <div class="filter-bar">
+          <input id="pipeSearch" type="text" placeholder="Search active Z#, BDG#, project name, parcel REID, zoning..." oninput="renderPipeline()" style="min-width:260px;" />
+          <select id="pipeStatus" onchange="renderPipeline()">
+            <option value="">All Pre-Council Statuses</option>
+            <option value="Active">Active Rezoning</option>
+            <option value="BOA">Board of Adjustment (BOA)</option>
+          </select>
+          <label><input type="checkbox" id="pipeCommentsOnly" onchange="renderPipeline()" /> With Public Comments Only</label>
+          <label><input type="checkbox" id="pipePcOnly" onchange="renderPipeline()" /> With PC Hearing Video</label>
+          <a class="nav-btn" href="https://experience.arcgis.com/experience/d96aee655e60439e9b46856fd5106c06" target="_blank" rel="noopener" style="margin-left:auto;text-decoration:none;color:#ddd6fe;">&#128506; Open Full ArcGIS Map &nearr;</a>
+        </div>
+        <div id="pipeCountLine" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></div>
+        <div id="pipelineList"></div>
       </section>
     </main>
   </div>
