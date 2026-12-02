@@ -8512,7 +8512,7 @@
 					&lt;th&gt;Day and Time&lt;/th&gt;
 					&lt;th&gt;Class/Lab&lt;/th&gt;
 					&lt;th&gt;Location&lt;/th&gt;
-					&lt;th&gt;Instuctor&lt;/th&gt;
+					&lt;th&gt;Instructor&lt;/th&gt;
 					&lt;th&gt;TAs&lt;/th&gt;
 					&lt;th&gt;TA Help Room Hours&lt;/th&gt;
 			&lt;/tr&gt;
@@ -8536,6 +8536,7 @@
 					&lt;td&gt;
 &lt;/td&gt;
 					&lt;td&gt;
+, 
 &lt;/td&gt;
 					&lt;td&gt;&lt;/td&gt;
 			&lt;/tr&gt;
@@ -8579,8 +8580,7 @@
 					&lt;td&gt;TTh 3:20-4:10pm&lt;/td&gt;
 					&lt;td&gt;Lab Section 3&lt;/td&gt;
 					&lt;td&gt;East Duke 204B&lt;/td&gt;
-					&lt;td&gt;
-&lt;/td&gt;
+					&lt;td&gt;TBA&lt;/td&gt;
 					&lt;td&gt;
 &lt;/td&gt;
 					&lt;td&gt;&lt;/td&gt;
@@ -8604,7 +8604,7 @@
 	&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
-&lt;p&gt;|                 |                                    |                                                               |                                                                                                        |                    |&lt;/p&gt;
+&lt;p&gt;|                 |                                    |                                                     |                                                                                                             |                    |&lt;/p&gt;
 &lt;table&gt;
 	&lt;thead&gt;
 			&lt;tr&gt;
@@ -8619,7 +8619,8 @@
 					&lt;td&gt;&lt;/td&gt;
 			&lt;/tr&gt;
 			&lt;tr&gt;
-					&lt;td&gt;&lt;/td&gt;
+					&lt;td&gt;
+&lt;/td&gt;
 					&lt;td&gt;&lt;/td&gt;
 			&lt;/tr&gt;
 			&lt;tr&gt;
