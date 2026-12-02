@@ -10,7 +10,7 @@ scripts are retained in `.legacy-migration/`. The original source folder is unch
 Requires Hugo 0.170.1, Go, Node.js >=22, and npm. Dart Sass is not required.
 
 ```bash
-cd /home/rann/src/Dukewebsite.hugoblox
+cd /home/rann/src/Dukewebsite
 npm ci
 npm run dev
 ```
@@ -70,7 +70,7 @@ This folder tracks `origin/duke-source` in
 complete published website; do not merge the source branch into main.
 
 ```bash
-cd /home/rann/src/Dukewebsite.hugoblox
+cd /home/rann/src/Dukewebsite
 git add content static assets config layouts data
 git commit -m "Update Duke course materials"
 git push
@@ -86,3 +86,15 @@ The source revision of the live build is recorded at
 https://rannbar-on.com/duke/deployment.json .
 
 Publishing overlays current output while retaining historical assets and compatibility paths that are not generated from the current source.
+
+## Canonical working folder and update command
+
+The migrated site now lives at `/home/rann/src/Dukewebsite`. The previous
+folder was removed after verifying a separate legacy archive backup at
+`/home/rann/src/Dukewebsite-legacy-backup-2026-12-01.tar.gz`.
+The `.legacy-migration/` archive is also retained inside this working folder.
+
+Run `./update.sh` (or the existing `updatewebsite` alias) to build using
+`npm run build`, commit source changes, and push to `origin/duke-source`.
+An optional first argument supplies the commit message. GitHub Actions then
+publishes `/duke/`. Build failures stop the script before committing or pushing.
