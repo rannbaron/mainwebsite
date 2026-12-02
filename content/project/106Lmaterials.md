@@ -82,7 +82,10 @@ caption = ""
 All work for 106L will be submitted on [Gradescope](https://www.gradescope.com/courses/1455001). Here are some guidelines, links, and instructions for submission:
 
 - Once you have completed your work, you need to scan it to a PDF. You should use a document scanner app on your phone: [Evernote Scannable on iOS (iPhone/iPad)](https://apps.apple.com/us/app/evernote-scannable/id883338188), or [Genius scan on Android](https://play.google.com/store/apps/details?id=com.thegrizzlylabs.geniusscan.free&hl=en_US&gl=US). Adobe Scan works great too! Instructions for creating a PDF using these [can be found here](https://help.gradescope.com/article/0chl25eed3-student-scan-mobile-device).
-- When logging into [Gradescope](https://www.gradescope.com/courses/1455001), be sure to use the 'School Credentials' button: ![login screen with school button highlighted](/duke/gradescopelogin.png)
+- When logging into [Gradescope](https://www.gradescope.com/courses/1455001), be sure to use the 'School Credentials' button:
+
+  ![login screen with school button highlighted](/duke/gradescopelogin.png)
+
 - (You can instead log into [Gradescope](https://www.gradescope.com/courses/1455001) via [Canvas](https://canvas.duke.edu/courses/68756) if you wish! That will log you in automatically.)
 - After you've logged in, find the correct assignment in the Assignments area, and follow the [instructions here](https://help.gradescope.com/article/ccbpppziu9-student-submit-work#submitting_a_pdf). You must scan and submit all parts of every worksheet, as Gradescope will automatically assign questions to the right place. If you do not do this, your work may not be graded.
 - Each question will be scored 1 (perfect), 0.9 (minor error), 0.5 (partly correct), or 0. Each question will get commented upon. You will then  use comments to correct your work and resubmit.
