@@ -57,25 +57,25 @@ caption = ""
 {{% syllabus %}}
 
 
-| Day and Time      | Class/Lab       | Location                           | Instuctor                                                     | TAs                                                                                                    | TA Help Room Hours |
-| ------------------- | ----------------- | ------------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------- |
-| MWF 10:20-11:10am | Class Section 1 | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)                      | [Alaina McBride](mailto:alaina.mcbride@duke.edu), [Lawson President](mailto:lawson.president@duke.edu) |                    |
-| MWF noon-12:50    | Class Section 2 | M: Classroom 103WF: East Duke 204B | [Rann Bar-On](mailto:rann@math.duke.edu)                      | [Leo Yang](mailto:leo.yang@duke.edu)                                                                   |                    |
-|                   |                 |                                    |                                                               |                                                                                                        |                    |
-|                   |                 |                                    |                                                               |                                                                                                        |                    |
-| TTh 8:45-9:35am   | Lab Section 1   | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)                      | [Muskaan Iyer](mailto:muskaanchandramohan.iyer@duke.edu)                                               |                    |
-| TTh 10:20-11:10am | Lab Section 2   | East Duke 204D                     | [Pauline Jonglertham](mailto:paulineann.jonglertham@duke.edu) | [Davis Murrell](mailto:davis.murrell@duke.edu)                                                         |                    |
-| TTh 3:20-4:10pm   | Lab Section 3   | East Duke 204B                     | [Brooklyne Noel](mailto:brooklyne.noel@duke.edu)              | [Danira Mukhamedyarova](mailto:danira.mukhamedyarova@duke.edu)                                         |                    |
-|                   |                 |                                    |                                                               |                                                                                                        |                    |
-| {{% /syllabus %}} |                 |                                    |                                                               |                                                                                                        |                    |
+| Day and Time      | Class/Lab       | Location                           | Instructor                                          | TAs                                                                                                         | TA Help Room Hours |
+| ------------------- | ----------------- | ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------- |
+| MWF 10:20-11:10am | Class Section 1 | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Olesia Kulinich](mailto:olesia.kulinich@duke.edu), [Lindsey Coralie Nguegang](mailto:lindsey.nguegang@duke.edu) |                    |
+| MWF noon-12:50    | Class Section 2 | M: Classroom 103WF: East Duke 204B | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Analiza West](mailto:analiza.west@duke.edu), [Alaina McBride](mailto:alaina.mcbride@duke.edu)              |                    |
+|                   |                 |                                    |                                                     |                                                                                                             |                    |
+|                   |                 |                                    |                                                     |                                                                                                             |                    |
+| TTh 8:45-9:35am   | Lab Section 1   | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Muskaan Iyer](mailto:muskaanchandramohan.iyer@duke.edu)                                                    |                    |
+| TTh 10:20-11:10am | Lab Section 2   | East Duke 204D                     | [Davis Murrell](mailto:davis.murrell@duke.edu)      | [Eden Cunningham](mailto:eden.cunningham@duke.edu)                                                          |                    |
+| TTh 3:20-4:10pm   | Lab Section 3   | East Duke 204B                     | TBA                                                 | [Paige Laforge](mailto:paige.laforge@duke.edu)                                                              |                    |
+|                   |                 |                                    |                                                     |                                                                                                             |                    |
+| {{% /syllabus %}} |                 |                                    |                                                     |                                                                                                             |                    |
 
 
-| Graders                                        | Help Room Hours |
-| ------------------------------------------------ | ----------------- |
-| [Sonali Patel](mailto:sonali.m.patel@duke.edu) |                 |
-|                                                |                 |
-|                                                |                 |
-|                                                |                 |
+| Graders                                         | Help Room Hours |
+| ------------------------------------------------- | ----------------- |
+| [Lujain Ahmed](mailto:lujain.ahmed@duke.edu)    |                 |
+| [Alexia Roberts](mailto:alexia.roberts@duke.edu) |                 |
+|                                                 |                 |
+|                                                 |                 |
 
 # Gradescope Submissions, Returns, and Resubmissions
 
