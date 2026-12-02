@@ -3,17 +3,17 @@
 Lightweight Schedule Fetcher & Live Meeting Pre-Checker (Python stdlib only).
 
 Designed to run in ~5 seconds on GitHub Actions `ubuntu-slim` ($0.002/min)
-with ZERO `apt-get` or `pip install` dependencies:
+AND locally via systemd timer with ZERO `apt-get` or `pip install` dependencies:
   1. Fetches upcoming meeting schedules & agenda links from official Durham portals:
-     - BOCC: Legistar OData REST API (webapi.legistar.com/v1/durhamcounty/events)
-     - City Council: durhamnc.gov/AgendaCenter & @CityofDurhamNC/streams
-     - DPS Board: dpsnc.net & @durhampublicschoolsboardof2290/streams
-  2. Performs a fast HTTP check on all 3 official YouTube `/streams` pages to
-     detect if a meeting is currently LIVE right now, or if we are inside a
-     scheduled meeting start window, or (when --check-archive is set) if a
-     newly finished meeting video isn't yet in `durham_politics.db`.
-  3. Writes `should_run=true/false` and `reason=...` to `$GITHUB_OUTPUT` so
-     the heavy `ubuntu-latest` (`ffmpeg` + `faster-whisper`) job ONLY boots
+     - BOCC / County boards: Legistar OData REST API
+     - Official YouTube `/streams` pages across ALL tracked Durham governing bodies
+       and committees (`city`, `bocc`, `dps`, `planning`, `jccpc`, `joint_cc`,
+       `joint_bocc_boe`, `bpac`, `boa`, `hpc`, `ahic`, `cac`, `city_procedures`, etc.).
+  2. Detects if any tracked Durham body is currently LIVE right now, inside a
+     scheduled meeting start window, or (when `--check-archive` is set) if a
+     recent completed meeting video isn't yet in `durham_politics.db`.
+  3. Writes `should_run=true/false`, `reason=...`, and `live_body=...` to
+     `$GITHUB_OUTPUT` (and stdout) so the heavy ASR/diarization job ONLY boots
      when there is actually a live or newly finished meeting to process.
 """
 
@@ -22,15 +22,21 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set
 from zoneinfo import ZoneInfo
 
 BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from stream_classifier import CHANNEL_STREAMS, classify_stream, parse_date_from_title
+
 DB_PATH = BASE_DIR / "durham_politics.db"
 _REPO_SITE_DIR = BASE_DIR.parent / "durhampolitics"
 _LOCAL_SITE_DIR = Path("/home/rann/src/website/mainwebsite/durhampolitics")
@@ -44,18 +50,6 @@ UPCOMING_PATH = OUTPUT_DIR / "upcoming_meetings.json"
 ET = ZoneInfo("America/New_York")
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-
-CHANNEL_STREAMS = {
-    "city": "https://www.youtube.com/@CityofDurhamNC/streams",
-    "dps": "https://www.youtube.com/@durhampublicschoolsboardof2290/streams",
-    "bocc": "https://www.youtube.com/@DCoWebmaster/streams",
-}
-
-MEETING_KEYWORDS = {
-    "city": ["city council", "council meeting", "work session", "budget"],
-    "dps": ["board of education", "school board", "work session", "monthly", "special", "meeting"],
-    "bocc": ["bocc", "county commissioners", "board of commissioners", "work session", "regular session", "budget"],
-}
 
 
 def http_get(url: str, timeout: int = 15, accept: str = "*/*") -> Optional[str]:
@@ -76,10 +70,10 @@ def http_get(url: str, timeout: int = 15, accept: str = "*/*") -> Optional[str]:
 
 
 def fetch_bocc_legistar_schedule() -> List[Dict[str, Any]]:
-    """Queries Durham County's public Legistar OData API for upcoming BOCC meetings."""
+    """Queries Durham County's public Legistar OData API for upcoming County & Joint meetings."""
     today = datetime.now(ET).strftime("%Y-%m-%d")
     q = urllib.parse.quote(f"EventDate ge datetime'{today}'")
-    url = f"https://webapi.legistar.com/v1/durhamcounty/events?$filter={q}&$orderby=EventDate%20asc&$top=20"
+    url = f"https://webapi.legistar.com/v1/durhamcounty/events?$filter={q}&$orderby=EventDate%20asc&$top=30"
     raw = http_get(url, accept="application/json")
     if not raw:
         return []
@@ -88,12 +82,13 @@ def fetch_bocc_legistar_schedule() -> List[Dict[str, Any]]:
         data = json.loads(raw)
         for ev in data:
             body = (ev.get("EventBodyName") or "").strip()
-            if not any(k in body.lower() for k in ("commissioner", "bocc", "board of county")):
+            body_id = classify_stream("bocc_channel", body)
+            if not body_id:
                 continue
             date_part = (ev.get("EventDate") or "")[:10]
             time_part = (ev.get("EventTime") or "7:00 PM").strip()
             events.append({
-                "body_id": "bocc",
+                "body_id": body_id,
                 "title": body,
                 "date": date_part,
                 "time_et": time_part,
@@ -105,13 +100,10 @@ def fetch_bocc_legistar_schedule() -> List[Dict[str, Any]]:
     return events
 
 
-def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
+def parse_youtube_streams_page(channel_key: str, html: str) -> Dict[str, Any]:
     """
     Parses YouTube /streams page HTML (ytInitialData JSON) using stdlib only
-    to detect:
-      - live_videos: currently broadcasting live streams
-      - upcoming_videos: scheduled upcoming streams with start timestamps
-      - recent_completed: recent ended meeting video IDs
+    to detect live, upcoming, and recent completed streams across ALL Durham bodies.
     """
     result = {"live": [], "upcoming": [], "recent_completed": []}
     if not html:
@@ -128,10 +120,8 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
     except Exception:
         return result
 
-    # Recursively walk for both legacy `videoRenderer` and newer `lockupViewModel` objects
     stack = [data]
     seen = set()
-    kws = MEETING_KEYWORDS[body_id]
 
     while stack:
         node = stack.pop()
@@ -142,7 +132,6 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                 if vid and vid not in seen:
                     seen.add(vid)
                     lm_str = json.dumps(lm)
-                    # Extract title from metadata.lockupMetadataViewModel.title.content
                     title = (
                         lm.get("metadata", {})
                         .get("lockupMetadataViewModel", {})
@@ -152,7 +141,8 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                     if not title:
                         m_t = re.search(r'"title":\s*\{"content":\s*"([^"]+)"', lm_str)
                         title = m_t.group(1) if m_t else ""
-                    if not any(k in title.lower() for k in kws):
+                    body_id = classify_stream(channel_key, title)
+                    if not body_id:
                         continue
 
                     is_upcoming = '"text": "Upcoming"' in lm_str or '"text":"Upcoming"' in lm_str or "Scheduled for" in lm_str
@@ -171,7 +161,6 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                             "video_url": f"https://www.youtube.com/watch?v={vid}",
                         })
                     elif is_upcoming:
-                        # Try to parse "Scheduled for 12/7/26, 7:00 PM" from metadata text
                         date_str, time_str = "", ""
                         m_sch = re.search(r"Scheduled for\s+(\d{1,2})/(\d{1,2})/(\d{2,4}),?\s+(\d{1,2}:\d{2}\s*[AP]M)", lm_str, re.I)
                         if m_sch:
@@ -180,6 +169,8 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                                 yr += 2000
                             date_str = f"{yr:04d}-{mo:02d}-{dy:02d}"
                             time_str = m_sch.group(4).strip()
+                        if not date_str:
+                            date_str = parse_date_from_title(title)
                         result["upcoming"].append({
                             "body_id": body_id,
                             "video_id": vid,
@@ -190,11 +181,12 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                             "source": "youtube_upcoming",
                         })
                     else:
-                        if len(result["recent_completed"]) < 6:
+                        if len(result["recent_completed"]) < 12:
                             result["recent_completed"].append({
                                 "body_id": body_id,
                                 "video_id": vid,
                                 "title": title,
+                                "date": parse_date_from_title(title),
                                 "video_url": f"https://www.youtube.com/watch?v={vid}",
                             })
             elif "videoRenderer" in node and isinstance(node["videoRenderer"], dict):
@@ -204,10 +196,10 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                     seen.add(vid)
                     title_runs = vr.get("title", {}).get("runs", [])
                     title = "".join(r.get("text", "") for r in title_runs) or vr.get("title", {}).get("simpleText", "")
-                    if not any(k in title.lower() for k in kws):
+                    body_id = classify_stream(channel_key, title)
+                    if not body_id:
                         continue
 
-                    # Detect LIVE / UPCOMING via thumbnailOverlays or badges or upcomingEventData
                     vr_str = json.dumps(vr)
                     is_upcoming = "upcomingEventData" in vr
                     is_live = (
@@ -230,6 +222,8 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                             dt_et = datetime.fromtimestamp(int(start_ts), tz=ET)
                             date_str = dt_et.strftime("%Y-%m-%d")
                             time_str = dt_et.strftime("%-I:%M %p")
+                        if not date_str:
+                            date_str = parse_date_from_title(title)
                         result["upcoming"].append({
                             "body_id": body_id,
                             "video_id": vid,
@@ -241,11 +235,12 @@ def parse_youtube_streams_page(body_id: str, html: str) -> Dict[str, Any]:
                             "source": "youtube_upcoming",
                         })
                     else:
-                        if len(result["recent_completed"]) < 6:
+                        if len(result["recent_completed"]) < 12:
                             result["recent_completed"].append({
                                 "body_id": body_id,
                                 "video_id": vid,
                                 "title": title,
+                                "date": parse_date_from_title(title),
                                 "video_url": f"https://www.youtube.com/watch?v={vid}",
                             })
             else:
@@ -277,7 +272,7 @@ def is_within_scheduled_window(upcoming: List[Dict[str, Any]], now_et: datetime)
         dt = None
         if ev.get("start_epoch"):
             dt = datetime.fromtimestamp(ev["start_epoch"], tz=ET)
-        else:
+        elif ev.get("date") and ev.get("time_et"):
             dt = parse_et_datetime(ev.get("date", ""), ev.get("time_et", ""))
         if dt:
             delta_min = (now_et - dt).total_seconds() / 60.0
@@ -286,14 +281,25 @@ def is_within_scheduled_window(upcoming: List[Dict[str, Any]], now_et: datetime)
     return None
 
 
-def load_existing_video_urls() -> set:
-    if not DB_PATH.exists():
+def _extract_yt_id(url: str) -> str:
+    m = re.search(r"(?:v=|youtu\.be/)([A-Za-z0-9_-]{11})", url or "")
+    return m.group(1) if m else ""
+
+
+def load_existing_video_ids(db_path: Path = DB_PATH) -> Set[str]:
+    if not db_path.exists():
         return set()
     try:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro&immutable=1", uri=True)
-        urls = {r[0] for r in conn.execute("SELECT video_url FROM meetings").fetchall() if r[0]}
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro&immutable=1", uri=True)
+        urls = [r[0] for r in conn.execute("SELECT video_url FROM meetings WHERE video_url IS NOT NULL").fetchall()]
         conn.close()
-        return urls
+        ids = set()
+        for u in urls:
+            ids.add(u)
+            vid = _extract_yt_id(u)
+            if vid:
+                ids.add(vid)
+        return ids
     except Exception:
         return set()
 
@@ -309,20 +315,22 @@ def write_github_output(kv: Dict[str, str]):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lightweight schedule sync & live pre-checker for ubuntu-slim")
+    parser = argparse.ArgumentParser(description="Lightweight schedule sync & live pre-checker across all Durham bodies")
     parser.add_argument("--sync-schedule", action="store_true", help="Refresh upcoming_meetings.json from official portals")
-    parser.add_argument("--check-archive", action="store_true", help="Also trigger if a newly finished meeting isn't in DB")
+    parser.add_argument("--check-archive", action="store_true", help="Also trigger if a recent finished meeting isn't in DB")
+    parser.add_argument("--lookback-days", type=int, default=21, help="Only flag unarchived completed videos from the last N days")
     args = parser.parse_args()
 
     now_et = datetime.now(ET)
+    cutoff_date = (now_et - timedelta(days=args.lookback_days)).strftime("%Y-%m-%d")
     live_hits = []
     upcoming_all = []
     recent_completed = []
 
-    # 1. Fast check all 3 YouTube /streams pages via pure stdlib HTTP
-    for body_id, url in CHANNEL_STREAMS.items():
+    # 1. Fast check all official Durham YouTube /streams pages via pure stdlib HTTP
+    for channel_key, url in CHANNEL_STREAMS.items():
         html = http_get(url)
-        parsed = parse_youtube_streams_page(body_id, html or "")
+        parsed = parse_youtube_streams_page(channel_key, html or "")
         live_hits.extend(parsed["live"])
         upcoming_all.extend(parsed["upcoming"])
         recent_completed.extend(parsed["recent_completed"])
@@ -343,7 +351,6 @@ def main():
 
     if args.sync_schedule or cache_stale:
         bocc_sched = fetch_bocc_legistar_schedule()
-        # Merge deduplicated upcoming meetings
         merged = []
         seen_keys = set()
         for ev in upcoming_all + bocc_sched:
@@ -360,6 +367,8 @@ def main():
                 "city": "https://cityordinances.durhamnc.gov/OnBaseAgendaOnline",
                 "city_calendar": "https://www.durhamnc.gov/AgendaCenter",
                 "dps": "https://www.dpsnc.net/page/board-of-education",
+                "planning": "https://www.durhamnc.gov/361/Durham-Planning-Commission",
+                "jccpc": "https://durhamnc.gov/368/Joint-City-County-Planning-Committee",
             },
             "meetings": merged,
         }, indent=2), encoding="utf-8")
@@ -368,7 +377,7 @@ def main():
     else:
         active_upcoming = upcoming_all + cached_upcoming
 
-    # 3. Decide whether to wake up the heavy ubuntu-latest job
+    # 3. Decide whether to wake up the heavy ASR/diarization job
     should_run = False
     reason = "idle"
     live_body = ""
@@ -384,8 +393,13 @@ def main():
             live_body = sched_hit.get("body_id", "")
             reason = f"scheduled_meeting_window:{live_body}:{sched_hit.get('date')}"
         elif args.check_archive:
-            existing = load_existing_video_urls()
-            unarchived = [v for v in recent_completed if v["video_url"] not in existing]
+            existing = load_existing_video_ids()
+            unarchived = [
+                v for v in recent_completed
+                if v["video_url"] not in existing
+                and v["video_id"] not in existing
+                and (not v.get("date") or v["date"] >= cutoff_date)
+            ]
             if unarchived:
                 should_run = True
                 live_body = unarchived[0]["body_id"]

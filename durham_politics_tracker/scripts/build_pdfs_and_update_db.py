@@ -58,7 +58,11 @@ def esc(text: str) -> str:
 
 def build_meeting_pdf(meeting: dict, out_path: Path):
     """Generates a clean, hyperlinked Executive Summary PDF for one meeting."""
-    body_info = BODIES.get(meeting["body_id"], {})
+    try:
+        from durham_politics_tracker.stream_classifier import get_body_meta
+        body_info = get_body_meta(meeting["body_id"], BODIES)
+    except Exception:
+        body_info = BODIES.get(meeting["body_id"], {})
     body_name = body_info.get("name", meeting["body_id"].upper())
     video_url = meeting.get("video_url") or ""
 

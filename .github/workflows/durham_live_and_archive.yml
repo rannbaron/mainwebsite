@@ -44,10 +44,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Run lightweight schedule sync & live detector (no apt/pip installs)
+      - name: Run lightweight schedule sync & live detector (all Durham bodies)
         id: check
         run: |
-          FLAGS=""
+          FLAGS="--check-archive"
           if [ "${{ github.event.schedule }}" = "0 13 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             FLAGS="--sync-schedule --check-archive"
           fi

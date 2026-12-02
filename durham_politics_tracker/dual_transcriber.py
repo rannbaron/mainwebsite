@@ -11,6 +11,7 @@ In all future ingestion runs:
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -100,8 +101,19 @@ def fetch_captions_transcript(url: str, out_dir: Path, vid: str) -> Optional[str
     return "\n".join(lines) if lines else None
 
 
-def transcribe_audio_asr(url: str, out_dir: Path, vid: str, model_size: str = "tiny.en") -> Optional[str]:
-    """Downloads audio via yt-dlp and transcribes via faster-whisper or openai-whisper."""
+def transcribe_audio_asr(
+    url: str,
+    out_dir: Path,
+    vid: str,
+    model_size: str = "tiny.en",
+    body_id: str = "",
+    meeting_date: str = "",
+) -> Tuple[Optional[str], list]:
+    """
+    Downloads audio via yt-dlp, transcribes via faster-whisper, AND runs local
+    WeSpeaker voiceprint speaker attribution on every segment (capped at <= 6 CPU threads).
+    Returns `(speaker_labeled_transcript_text, merged_speaker_turns)`.
+    """
     audio_path = out_dir / f"{vid}.m4a"
     if not audio_path.exists():
         cmd = [
@@ -113,24 +125,59 @@ def transcribe_audio_asr(url: str, out_dir: Path, vid: str, model_size: str = "t
             url,
         ]
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
+        if (res.returncode != 0 or not audio_path.exists()) and os.environ.get("GITHUB_ACTIONS") != "true":
+            # Local residential fallback using Firefox cookies if YouTube bot-checks plain yt-dlp
+            cmd_ff = [
+                YT_DLP,
+                "--cookies-from-browser", "firefox",
+                "--remote-components", "ejs:github",
+                "-f", "bestaudio[ext=m4a]/bestaudio/best",
+                "--no-warnings",
+                "-o", str(audio_path),
+                url,
+            ]
+            res = subprocess.run(cmd_ff, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
         if res.returncode != 0 or not audio_path.exists():
-            return None
+            return None, []
 
     lines = []
+    seg_records = []
+    merged_turns = []
     try:
         import numpy as np
         from faster_whisper import WhisperModel
-        # Decode audio via ffmpeg to 16kHz mono float32 PCM to avoid PyAV metadata_errors incompatibility
+        # Cap total CPU threads <= 6 (4 for Whisper + 2 for ONNX voiceprint embedder, nice 10)
+        try:
+            os.nice(10)
+        except Exception:
+            pass
+        os.environ.setdefault("OMP_NUM_THREADS", "6")
+        os.environ.setdefault("MKL_NUM_THREADS", "6")
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "6")
         ff_cmd = [
-            "ffmpeg", "-nostdin", "-threads", "0", "-i", str(audio_path),
+            "ffmpeg", "-nostdin", "-threads", "4", "-i", str(audio_path),
             "-f", "s16le", "-ac", "1", "-acodec", "pcm_s16le", "-ar", "16000", "-"
         ]
         ff_res = subprocess.run(ff_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if ff_res.returncode != 0 or not ff_res.stdout:
-            return None
+            return None, []
         audio_np = np.frombuffer(ff_res.stdout, np.int16).astype(np.float32) / 32768.0
         total_dur = len(audio_np) / 16000.0
-        model = WhisperModel(model_size, device="auto", compute_type="int8")
+
+        # Initialize WeSpeaker voiceprint speaker identifier for ALL Durham bodies (optional graceful fallback)
+        diarizer = None
+        if body_id:
+            try:
+                from durham_politics_tracker.voiceprint_engine.diarizer import (
+                    MeetingSpeakerIdentifier,
+                    merge_speaker_turns,
+                    save_meeting_speaker_turns,
+                )
+                diarizer = MeetingSpeakerIdentifier(body_id=body_id, meeting_date=meeting_date)
+            except Exception as e:
+                print(f"  [Voiceprint] Warning: diarizer unavailable ({e}); continuing ASR without speaker tags.", flush=True)
+
+        model = WhisperModel(model_size, device="auto", compute_type="int8", cpu_threads=4)
         segments, info = model.transcribe(audio_np, vad_filter=True)
         dur = getattr(info, "duration", 0.0) or total_dur
         last_pct = -1
@@ -139,7 +186,23 @@ def transcribe_audio_asr(url: str, out_dir: Path, vid: str, model_size: str = "t
             h, m, s = ts // 3600, (ts % 3600) // 60, ts % 60
             txt = correct_transcript_names(seg.text.strip())
             if txt:
-                lines.append(f"[{h:02d}:{m:02d}:{s:02d}] {txt}")
+                spk_lbl, spk_role, spk_score = ("", "unknown", 0.0)
+                if diarizer is not None:
+                    a0 = max(0, int(seg.start * 16000))
+                    a1 = min(len(audio_np), int(seg.end * 16000))
+                    spk_lbl, spk_role, spk_score = diarizer.identify_segment(audio_np[a0:a1], txt, seg.start)
+                    seg_records.append({
+                        "start": float(seg.start),
+                        "end": float(seg.end),
+                        "speaker": spk_lbl,
+                        "role": spk_role,
+                        "score": spk_score,
+                        "text": txt,
+                    })
+                if spk_lbl and spk_lbl != "Unknown":
+                    lines.append(f"[{h:02d}:{m:02d}:{s:02d}] [{spk_lbl}] {txt}")
+                else:
+                    lines.append(f"[{h:02d}:{m:02d}:{s:02d}] {txt}")
             if dur > 0:
                 pct = min(100, int((seg.end / dur) * 100))
                 if pct >= last_pct + 2 or pct == 100:
@@ -154,6 +217,17 @@ def transcribe_audio_asr(url: str, out_dir: Path, vid: str, model_size: str = "t
                         end=end_char,
                         flush=True,
                     )
+
+        if diarizer is not None and seg_records:
+            merged_turns = merge_speaker_turns(seg_records)
+            (out_dir / f"{vid}.speakers.json").write_text(json.dumps(merged_turns, indent=2), encoding="utf-8")
+            try:
+                save_meeting_speaker_turns(body_id, vid, merged_turns, date_str=meeting_date)
+                promoted = diarizer.flush_repeat_speaker_promotions(vid)
+                if promoted:
+                    print(f"  [Voiceprint] Auto-enrolled repeat speaker(s): {', '.join(promoted)}", flush=True)
+            except Exception as e:
+                print(f"  [Voiceprint] DB turn save warning: {e}", flush=True)
     except ImportError:
         try:
             import whisper
@@ -167,9 +241,9 @@ def transcribe_audio_asr(url: str, out_dir: Path, vid: str, model_size: str = "t
                     lines.append(f"[{h:02d}:{m:02d}:{s:02d}] {txt}")
         except ImportError:
             print("[DualTranscriber] Neither faster_whisper nor whisper is installed; audio ASR skipped.")
-            return None
+            return None, []
 
-    return "\n".join(lines) if lines else None
+    return ("\n".join(lines) if lines else None), merged_turns
 
 
 def transcribe_dual_pick_best(
@@ -177,10 +251,12 @@ def transcribe_dual_pick_best(
     vid: str,
     url: str,
     duration_sec: float = 0.0,
+    meeting_date: str = "",
 ) -> Tuple[Optional[str], Dict[str, Any]]:
     """
-    Runs both audio ASR and caption extraction, scores both for reliability,
-    writes `{vid}.txt` with the winning transcript, and saves `{vid}.meta.json`.
+    Runs both audio ASR (+ WeSpeaker voiceprint speaker attribution) and caption
+    extraction, scores both for reliability, projects audio speaker labels onto
+    captions if captions win, writes `{vid}.txt` + `{vid}.speakers.json`, and saves `{vid}.meta.json`.
     """
     out_dir = CACHE_DIR / body_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -190,7 +266,7 @@ def transcribe_dual_pick_best(
     if cap_text:
         (out_dir / f"{vid}.captions.txt").write_text(cap_text, encoding="utf-8")
 
-    audio_text = transcribe_audio_asr(url, out_dir, vid)
+    audio_text, speaker_turns = transcribe_audio_asr(url, out_dir, vid, body_id=body_id, meeting_date=meeting_date)
     audio_stats = score_transcript_reliability(audio_text or "", duration_sec)
     if audio_text:
         (out_dir / f"{vid}.audio.txt").write_text(audio_text, encoding="utf-8")
@@ -201,17 +277,27 @@ def transcribe_dual_pick_best(
         best_text = audio_text
     elif cap_text:
         winner = "captions"
-        best_text = cap_text
+        if speaker_turns:
+            try:
+                from durham_politics_tracker.voiceprint_engine.diarizer import align_speakers_to_transcript
+                best_text = align_speakers_to_transcript(cap_text, speaker_turns)
+            except Exception:
+                best_text = cap_text
+        else:
+            best_text = cap_text
     else:
         winner = "none"
         best_text = None
 
+    speakers_summary = sorted({t["speaker"] for t in speaker_turns if t.get("speaker") and t["speaker"] != "Unknown"})
     meta = {
         "vid": vid,
         "body_id": body_id,
         "winner": winner,
         "audio_stats": audio_stats,
         "captions_stats": cap_stats,
+        "speaker_turns_count": len(speaker_turns),
+        "speakers_identified": speakers_summary,
     }
     (out_dir / f"{vid}.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     if best_text:
