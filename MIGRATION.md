@@ -84,3 +84,5 @@ extra secrets are required.
 Use `npm run dev` for the local preview at http://localhost:8911/duke/ .
 The source revision of the live build is recorded at
 https://rannbar-on.com/duke/deployment.json .
+
+Publishing overlays current output while retaining historical assets and compatibility paths that are not generated from the current source.

@@ -70,7 +70,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p website/duke
-          rsync -a --delete source/public-modern/ website/duke/
+          # Preserve historical public assets/aliases absent from the current Hugo source.
+          rsync -a source/public-modern/ website/duke/
           source_revision="$(git -C source rev-parse HEAD)"
           printf '{"source_revision":"%s","source_branch":"duke-source","workflow_run":"https://github.com/%s/actions/runs/%s"}\n' "$source_revision" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > website/duke/deployment.json
           git -C website config user.name 'Duke Website Publisher'
