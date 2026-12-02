@@ -18,5 +18,5 @@ weight = 60
 In the Spring 2022 semester, I am teaching the following courses:
 
 * Math 106L
-  * [Materials for Class and Lab](/project/106lmaterials/)
+  * [Materials for Class and Lab](/duke/project/106lmaterials/)
 

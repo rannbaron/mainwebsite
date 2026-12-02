@@ -1,6 +1,6 @@
 +++
 title = "106L Materials (OLD: Spring 2022)"
-date = 2026-11-01
+date = 2026-12-01
 draft = false
 
 # Tags: can be used for filtering projects.
@@ -72,7 +72,7 @@ All work for 106L will be submitted on [Gradescope](https://www.gradescope.com/c
 * Once you have completed your work, you need to scan it to a PDF. You should use a document scanner app on your phone: [Evernote Scannable on iOS (iPhone/iPad)](https://apps.apple.com/us/app/evernote-scannable/id883338188), or [Genius scan on Android](https://play.google.com/store/apps/details?id=com.thegrizzlylabs.geniusscan.free&hl=en_US&gl=US). Instructions for creating a PDF using these [can be found here](https://help.gradescope.com/article/0chl25eed3-student-scan-mobile-device).
 
 * When logging into Gradescope, be sure to use the 'School Credentials' button: 
-  ![login screen with school button highlighted](/gradescopelogin.png)
+  ![login screen with school button highlighted](/duke/gradescopelogin.png)
   
   (You can instead log into Gradescope via [Sakai](https://sakai.duke.edu/portal/site/106lspring22) if you wish! That will log you in automatically.)
 
@@ -81,7 +81,7 @@ All work for 106L will be submitted on [Gradescope](https://www.gradescope.com/c
 * For initial submissions, graders will assign 'correct', 'needs work', or 'missing' to each question. They will also comment on your work. No points will be assigned. You will then use their comments to correct your work and resubmit. 
 
 * Each assignment will have a separate resubmit Gradescope assignment:
-  ![login screen with school button highlighted](/gradescopesubresub.png)
+  ![login screen with school button highlighted](/duke/gradescopesubresub.png)
 
 * After you resubmit, graders will grade each question out of one point. Once those are returned, you will get a 'pass' or 'no-pass' on each assignment. You will get an email from me if you did not pass an assignment. Pass/no-passes will also be recorded in the Gradebook on [Sakai]( https://sakai.duke.edu/portal/site/106lspring22).
 
@@ -100,7 +100,7 @@ The table below lists all topics, assignments, and extra resources for 106L this
 
 The Assignment column links to the PDF of the day's worksheet or lab, or to an online assignment. Resources, such as lab spreadsheets, needed external websites, or extra videos are linked in the Extra Resources column. Lab PDFs are linked in the relevant lab's entry in the Topic column.
 
-Worksheets are to be handed in on [Gradescope](https://www.gradescope.com/courses/337469) the Monday of the week after they are assigned in class, by 8am. [Worksheet regrades](/106Lmaterials/grading.pdf) are due the Tuesday after worksheet assignments are returned, also by 8am.
+Worksheets are to be handed in on [Gradescope](https://www.gradescope.com/courses/337469) the Monday of the week after they are assigned in class, by 8am. [Worksheet regrades](/duke/106Lmaterials/grading.pdf) are due the Tuesday after worksheet assignments are returned, also by 8am.
 
 Textbook sections containing material relevant to a given day's class or lab are listed in the table below. It is recommended that students read the relevant textbook sections. Questions at the end of textbook sections may be done as background and supplementary material. Some suggested exercises are listed under 'Textbook Practice Problems' in the table below. Solutions to all textbook questions can be found on [Sakai](https://sakai.duke.edu/portal/site/106spring22) under 'Resources' -> 'Textbook Solutions'. No questions from the textbook will be collected or graded.
 

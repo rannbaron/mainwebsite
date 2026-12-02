@@ -1,0 +1,46 @@
+hugoblox:
+  schema: '2.0'
+  identity:
+    name: Rann Bar-On
+    type: person
+    description: Teaching and course materials — Duke University mathematics
+  theme:
+    mode: light
+    pack: default
+    colors:
+      primary: '#ff003c'
+    surfaces:
+      background: '#ffffff'
+      foreground: '#333333'
+      header:
+        background: '#fcee0a'
+        foreground: '#000000'
+      footer:
+        background: '#ffffff'
+        foreground: '#555555'
+  typography:
+    pack: duke-classic
+  layout:
+    radius: none
+    spacing: comfortable
+    avatar_shape: circle
+  header:
+    enable: true
+    style: navbar
+    sticky: true
+    align: left
+    search: false
+    theme_toggle: false
+    theme_picker: false
+    language_switcher: false
+  footer:
+    style: minimal
+    language_switcher: false
+  copyright:
+    notice: © {year} Rann Bar-On
+  content:
+    math:
+      enable: true
+  seo:
+    site_type: Person
+math: true

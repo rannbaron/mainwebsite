@@ -9,7 +9,7 @@ tags = ["calculus",   "105L"]
   smartypants = false
 
 +++
-[Back to Main 105L Page](/project/105lmaterials)
+[Back to Main 105L Page](/duke/project/105lmaterials)
 
 Homework should be completed following the class on that day,  before the next class. For example,  Day 1-2 (01/08/20) homework should be completed before Day 1-3 (01/10/20). It is suggested that homework be done the day it is covered in class.
 

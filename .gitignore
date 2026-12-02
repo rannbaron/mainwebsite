@@ -1,6 +1,5 @@
 public/
 .idea/
-*.pdf
 *.swp
 _gen/
 .hugo_build.lock
@@ -8,3 +7,14 @@ public.bak/
 update.sh.save
 *.log
 public_cauchy/
+
+# Local-only modern migration
+node_modules/
+public-modern/
+resources/
+hugo_stats.json
+.hugo_build.lock
+.legacy-migration/
+
+# Hugo editor metadata is generated for the local module cache
+assets/jsconfig.json

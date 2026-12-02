@@ -9,7 +9,7 @@ tags = ["calculus",  "106L"]
   smartypants = false
 
 +++
-[Back to Main 106L Page](/project/106lmaterials)
+[Back to Main 106L Page](/duke/project/106lmaterials)
 
 Homework should be completed following the class on that day, before the next class. For example, Day 1-1 (08/26/19) homework should be completed before Day 1-2 (08/28/19). It is suggested that homework be done the day it is covered in class.
 
@@ -23,7 +23,7 @@ All homework from the textbook has solutions that can be found on [Sakai](https:
 |---|---|:---------:|---|---|
 ||||||
 |1-1|08/26/19||Course Expectations, Precalculus Concept Assessment|Pre-Lab 1: Spreadsheet Training for Labs (Sakai)|
-|1-2|08/28/19||Algebra Review, Writing in Mathematics|Complete in-class worksheet<br>Online Writing Assessment (Sakai)<br><b>(must be done before lab)</b><br>[Read this first!](/105Lmaterials/guidelines.pdf)|
+|1-2|08/28/19||Algebra Review, Writing in Mathematics|Complete in-class worksheet<br>Online Writing Assessment (Sakai)<br><b>(must be done before lab)</b><br>[Read this first!](/duke/105Lmaterials/guidelines.pdf)|
 |Lab|08/29/19||Cancer Mortality||
 |1-3|08/30/19||Introduction to Modeling|1.1/5, 7, 10-13<br>Complete in-class worksheet|
 ||||||

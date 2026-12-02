@@ -17,7 +17,7 @@ Notation like '1.5/2,  4,  6' refers to chapter 1.5 of the textbook,  questions 
 
 All homework from the textbook has solutions that can be found on [Sakai](https://sakai.duke.edu/portal/site/105lfall19) under 'Resources' -> 'Textbook Solutions'.
 
-[Main 106L Page](/project/106lmaterials)
+[Main 106L Page](/duke/project/106lmaterials)
 
 |Day|Date|Section|Topic |Homework|
 |---|---|:---:|---|---|

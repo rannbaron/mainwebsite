@@ -1,9 +1,5 @@
-module my-site
+module dukewebsite-local
 
-go 1.15
+go 1.23
 
-require (
-	github.com/wowchemy/wowchemy-hugo-modules/v5 v5.5.1-0.20220608104852-b18d867d887d
-	github.com/wowchemy/wowchemy-hugo-modules/wowchemy-cms/v5 v5.0.0-20220608104852-b18d867d887d
-	github.com/wowchemy/wowchemy-hugo-modules/wowchemy/v5 v5.0.0-20220608104852-b18d867d887d // indirect
-)
+require github.com/HugoBlox/kit/modules/blox v0.12.1-0.20260527025414-68cbf3353012 // indirect

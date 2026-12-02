@@ -1,6 +1,6 @@
 +++
 title = "106L Materials (SPRING 2021 - OUTDATED!)"
-date = 2026-11-01
+date = 2026-12-01
 draft = false
 
 robotsdisallow = true
@@ -63,7 +63,7 @@ The table below lists all topics, assignments, and extra resources for 106L this
 
 The Assignment column links to the PDF of the day's worksheet or lab, or to an online assignment. Resources, such as lab spreadsheets, needed external websites, or extra videos are linked in the Extra Resources column. Lab PDFs are linked in the relevant lab's entry in the Topic column.
 
-Worksheets are to be handed in on [Gradescope](https://www.gradescope.com/courses/212198) the Monday of the week after they are assigned in class, by 8am (there are a couple of exceptions, notably some Week 1 work). [Worksheet regrades](/106Lmaterials/grading.COVID.pdf) are due the Monday after worksheet assignments are returned, also by 8am.
+Worksheets are to be handed in on [Gradescope](https://www.gradescope.com/courses/212198) the Monday of the week after they are assigned in class, by 8am (there are a couple of exceptions, notably some Week 1 work). [Worksheet regrades](/duke/106Lmaterials/grading.COVID.pdf) are due the Monday after worksheet assignments are returned, also by 8am.
 
 Textbook sections containing material relevant to a given day's class or lab are listed in the table below. It is recommended that students read the relevant textbook sections. Questions at the end of textbook sections may be done as background and supplementary material. Solutions to all textbook questions can be found on [Sakai](https://sakai.duke.edu/portal/site/106lspring21) under 'Resources' -> 'Textbook Solutions'. No questions from the textbook will be collected or graded.
 

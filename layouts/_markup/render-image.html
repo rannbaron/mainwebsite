@@ -1,0 +1,4 @@
+{{ $local := strings.TrimPrefix "duke/" (strings.TrimPrefix "/" .Destination) }}
+{{ if and (not (strings.HasPrefix .Destination "http")) (fileExists (printf "static/%s" $local)) }}
+<img src="{{ $local | relURL }}" alt="{{ .Text }}" loading="lazy"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{ else }}{{ partial "duke-image.html" . }}{{ end }}

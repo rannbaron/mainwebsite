@@ -1,0 +1,4 @@
+<div class="duke-container duke-section-grid"><h1>Projects</h1><div class="duke-project-list">
+{{ range (where site.RegularPages "Type" "project").ByTitle }}
+<article><h2><a href="{{ .Params.external_link | default .RelPermalink }}">{{ .Title }}</a></h2><div>{{ .Params.summary | default (.Summary | plainify | truncate 180) | markdownify }}</div></article>
+{{ end }}</div></div>

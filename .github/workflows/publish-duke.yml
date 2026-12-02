@@ -1,0 +1,95 @@
+name: Publish Duke Hugo Blox site
+
+on:
+  push:
+    branches: [duke-source]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: duke-source-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Hugo source
+        uses: actions/checkout@v4
+        with:
+          ref: duke-source
+          path: source
+
+      - name: Check out published website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: website
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: source/go.sum
+
+      - name: Install Hugo 0.170.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/hugo_0.170.1_linux-amd64.tar.gz"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_0.170.1_linux-amd64.tar.gz
+          echo "841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/hugo-bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/hugo-bin" hugo
+          echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
+
+      - name: Install locked Tailwind dependencies
+        working-directory: source
+        run: npm ci --no-audit --no-fund
+
+      - name: Build /duke site
+        working-directory: source
+        run: bash build-local.sh
+
+      - name: Update only the published duke directory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p website/duke
+          rsync -a --delete source/public-modern/ website/duke/
+          source_revision="$(git -C source rev-parse HEAD)"
+          printf '{"source_revision":"%s","source_branch":"duke-source","workflow_run":"https://github.com/%s/actions/runs/%s"}\n' "$source_revision" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > website/duke/deployment.json
+          git -C website config user.name 'Duke Website Publisher'
+          git -C website config user.email 'github-actions[bot]@users.noreply.github.com'
+          git -C website add -f -- duke
+          if ! git -C website diff --cached --quiet; then
+            git -C website commit -m "Publish Duke site from ${source_revision:0:12}"
+            pushed=false
+            for attempt in 1 2 3; do
+              git -C website pull --rebase origin main
+              if git -C website push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+            done
+            if [ "$pushed" != true ]; then
+              echo 'Could not publish Duke output after three attempts.' >&2
+              exit 1
+            fi
+          fi
+          # GITHUB_TOKEN commits do not trigger push workflows, so dispatch explicitly.
+          gh workflow run deploy_pages.yml --repo "$GITHUB_REPOSITORY" --ref main

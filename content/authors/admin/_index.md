@@ -1,6 +1,8 @@
 ---
 # Display name
 title: Rann Bar-On
+aliases:
+  - /author/rann-bar-on/
 
 # Username (this should match the folder name)
 authors:

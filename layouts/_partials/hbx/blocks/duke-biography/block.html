@@ -1,0 +1,13 @@
+{{ $profile := hugo.Data.authors.admin }}
+<div class="duke-container duke-biography">
+  <aside class="duke-profile">
+    <img src="{{ "duke-avatar.jpg" | relURL }}" alt="Rann Bar-On" width="270" height="270" class="duke-avatar">
+    <h2>{{ $profile.name.display }}</h2><p class="duke-role">{{ $profile.role }}</p>
+    {{ range $profile.affiliations }}<p><a href="{{ .url }}">{{ .name }}</a></p>{{ end }}
+    <a class="duke-email" href="mailto:rann@math.duke.edu" aria-label="Email Rann Bar-On">{{ partial "functions/get_icon" (dict "name" "hero/envelope" "attributes" "class=duke-mail-icon") }}</a>
+  </aside>
+  <div class="duke-bio-text"><h1>Biography</h1><div>{{ $profile.bio | markdownify }}</div>
+    <div class="duke-bio-details"><div><h3>Interests</h3><ul>{{ range $profile.interests }}<li>{{ . }}</li>{{ end }}</ul></div>
+    <div><h3>Education</h3><ul class="duke-education">{{ range $profile.education }}<li><strong>{{ .degree }}, {{ substr .end 0 4 }}</strong><span>{{ .institution }}</span></li>{{ end }}</ul></div></div>
+  </div>
+</div>

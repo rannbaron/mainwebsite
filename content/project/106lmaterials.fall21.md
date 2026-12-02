@@ -1,6 +1,6 @@
 +++
 title = "106L Materials (Fall 2021 - OUTDATED)"
-date = 2026-11-01
+date = 2026-12-01
 draft = false
 
 robotsdisallow = true
@@ -56,11 +56,11 @@ All work for 106L will be submitted on [Gradescope](https://www.gradescope.com/c
 
 * Once you have completed your work, you need to scan it to a PDF. You should use a document scanner app on your phone: [Evernote Scannable on iOS (iPhone/iPad)](https://apps.apple.com/us/app/evernote-scannable/id883338188), or [Genius scan on Android](https://play.google.com/store/apps/details?id=com.thegrizzlylabs.geniusscan.free&hl=en_US&gl=US). Instructions for creating a PDF using these [can be found here](https://help.gradescope.com/article/0chl25eed3-student-scan-mobile-device).
 * When logging into Gradescope, be sure to use the 'School Credentials' button: 
-  ![login screen with school button highlighted](/gradescopelogin.png)
+  ![login screen with school button highlighted](/duke/gradescopelogin.png)
 * After you've logged in, find the correct assignment in the Assignments area, and follow the [instructions here](https://help.gradescope.com/article/ccbpppziu9-student-submit-work#submitting_a_pdf). Most of the assignments in 105L will require you to assign questions to pages. If you do not do this, your work will not be graded until you fix it.
 * For initial submissions, graders will assign 'correct', 'needs work', or 'missing' to each question. They will also comment on your work. No points will be assigned. You will then use their comments to correct your work and resubmit. 
 * Each assignment will have a separate resubmit Gradescope assignment:
-  ![login screen with school button highlighted](/gradescopesubresub.png)
+  ![login screen with school button highlighted](/duke/gradescopesubresub.png)
 * After you resubmit, graders will grade each question out of one point. Once those are returned, you will get a 'pass' or 'no-pass' on each assignment. You will get an email from me if you did not pass an assignment. Pass/no-passes will also be recorded in the Gradebook on [Sakai](https://sakai.duke.edu/portal/site/106lfall21)
 
 
