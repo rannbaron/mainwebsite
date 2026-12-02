@@ -62,13 +62,12 @@ caption = ""
 | MWF 10:20-11:10am | Class Section 1 | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Olesia Kulinich](mailto:olesia.kulinich@duke.edu), [Lindsey Coralie Nguegang](mailto:lindsey.nguegang@duke.edu) |                    |
 | MWF noon-12:50    | Class Section 2 | M: Classroom 103WF: East Duke 204B | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Analiza West](mailto:analiza.west@duke.edu), [Alaina McBride](mailto:alaina.mcbride@duke.edu)              |                    |
 |                   |                 |                                    |                                                     |                                                                                                             |                    |
-|                   |                 |                                    |                                                     |                                                                                                             |                    |
+
 | TTh 8:45-9:35am   | Lab Section 1   | East Duke 204B                     | [Rann Bar-On](mailto:rann@math.duke.edu)            | [Muskaan Iyer](mailto:muskaanchandramohan.iyer@duke.edu)                                                    |                    |
 | TTh 10:20-11:10am | Lab Section 2   | East Duke 204D                     | [Davis Murrell](mailto:davis.murrell@duke.edu)      | [Eden Cunningham](mailto:eden.cunningham@duke.edu)                                                          |                    |
 | TTh 3:20-4:10pm   | Lab Section 3   | East Duke 204B                     | TBA                                                 | [Paige Laforge](mailto:paige.laforge@duke.edu)                                                              |                    |
 |                   |                 |                                    |                                                     |                                                                                                             |                    |
-| {{% /syllabus %}} |                 |                                    |                                                     |                                                                                                             |                    |
-
+| {{% /syllabus %}} 
 
 | Graders                                         | Help Room Hours |
 | ------------------------------------------------- | ----------------- |
