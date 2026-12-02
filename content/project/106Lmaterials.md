@@ -57,10 +57,10 @@ caption = ""
 | Day and Time      | Class/Lab       | Location                             | Instructor      | TAs                                           | TA Help Room Hours |
 | ----------------- | --------------- | ------------------------------------ | --------------- | --------------------------------------------- | ------------------ |
 | MWF 10:20-11:10am | Class Section 1 | East Duke 204B                       | [Rann Bar-On]   | [Olesia Kulinich], [Lindsey Coralie Nguegang] |                    |
-| MWF noon-12:50pm  | Class Section 2 | M: Classroom 103; WF: East Duke 204B | [Rann Bar-On]   | [Analiza West], [Alaina McBride]              |                    |
+| MWF noon-12:50pm  | Class Section 2 | West Duke 108B | [Rann Bar-On]   | [Analiza West], [Alaina McBride]              |                    |
 | TTh 8:45-9:35am   | Lab Section 1   | East Duke 204B                       | [Rann Bar-On]   | [Muskaan Iyer]                                |                    |
-| TTh 10:20-11:10am | Lab Section 2   | East Duke 204D                       | [Davis Murrell] | [Eden Cunningham]                             |                    |
-| TTh 3:20-4:10pm   | Lab Section 3   | East Duke 204B                       | TBA             | [Paige Laforge]                               |                    |
+| TTh 10:20-11:10am | Lab Section 2   | West Duke 108B                       | [Davis Murrell] | [Eden Cunningham]                             |                    |
+| TTh 3:20-4:10pm   | Lab Section 3   | West Duke 108B                       | TBA             | [Paige Laforge]                               |                    |
 
 | Graders          | Help Room Hours |
 | ---------------- | --------------- |
