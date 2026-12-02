@@ -181,7 +181,7 @@ def parse_youtube_streams_page(channel_key: str, html: str) -> Dict[str, Any]:
                             "source": "youtube_upcoming",
                         })
                     else:
-                        if len(result["recent_completed"]) < 12:
+                        if len(result["recent_completed"]) < 30:
                             result["recent_completed"].append({
                                 "body_id": body_id,
                                 "video_id": vid,
@@ -235,7 +235,7 @@ def parse_youtube_streams_page(channel_key: str, html: str) -> Dict[str, Any]:
                             "source": "youtube_upcoming",
                         })
                     else:
-                        if len(result["recent_completed"]) < 12:
+                        if len(result["recent_completed"]) < 30:
                             result["recent_completed"].append({
                                 "body_id": body_id,
                                 "video_id": vid,
@@ -248,7 +248,7 @@ def parse_youtube_streams_page(channel_key: str, html: str) -> Dict[str, Any]:
                     if isinstance(v, (dict, list)):
                         stack.append(v)
         elif isinstance(node, list):
-            for item in node:
+            for item in reversed(node):
                 if isinstance(item, (dict, list)):
                     stack.append(item)
     return result
