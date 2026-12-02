@@ -54,7 +54,7 @@ caption = ""
 
 # Class Times and Emails
 
-{{% syllabus %}}
+
 
 
 | Day and Time      | Class/Lab       | Location                           | Instructor                                          | TAs                                                                                                         | TA Help Room Hours |
@@ -67,7 +67,7 @@ caption = ""
 | TTh 10:20-11:10am | Lab Section 2   | East Duke 204D                     | [Davis Murrell](mailto:davis.murrell@duke.edu)      | [Eden Cunningham](mailto:eden.cunningham@duke.edu)                                                          |                    |
 | TTh 3:20-4:10pm   | Lab Section 3   | East Duke 204B                     | TBA                                                 | [Paige Laforge](mailto:paige.laforge@duke.edu)                                                              |                    |
 
- {{% /syllabus %}} 
+
 
 | Graders                                         | Help Room Hours |
 | ------------------------------------------------- | ----------------- |
