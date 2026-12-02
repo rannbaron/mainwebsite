@@ -297,8 +297,10 @@ def detect_live_meetings() -> List[Dict[str, Any]]:
 
 
 def resolve_live_audio_url(video_url: str) -> Optional[str]:
+    cf = os.environ.get("YT_COOKIES_FILE", "").strip()
+    cookie_args = ["--cookies", cf] if (cf and Path(cf).exists()) else []
     cmds = [
-        [YT_DLP, "--remote-components", "ejs:github", "-g", "-f", "bestaudio/best", "--no-warnings", video_url],
+        [YT_DLP, *cookie_args, "--remote-components", "ejs:github", "-g", "-f", "bestaudio/best", "--no-warnings", video_url],
     ]
     if not IS_GITHUB_ACTIONS:
         cmds.append([

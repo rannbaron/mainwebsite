@@ -426,11 +426,9 @@ def classify_stream(channel_key: str, title: str) -> Optional[str]:
         return None
 
     if channel_key == "dps_main_channel":
-        # Main DPS channel sometimes streams Meet & Confer negotiations or special BOE hearings
-        if any(k in tl for k in (
-            "meet & confer", "meet and confer", "public negotiation",
-            "board of education", "boe ", "school board",
-        )):
+        # Main DPS channel mirrors every BOE meeting under a duplicate video ID;
+        # only capture non-mirror special series (e.g. DPS-DAE Meet & Confer negotiations).
+        if any(k in tl for k in ("meet & confer", "meet and confer", "public negotiation")):
             return "dps"
         return None
 

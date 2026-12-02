@@ -97,6 +97,13 @@ jobs:
           git config user.email "bot@rannbar-on.com"
 
       - name: Run live real-time audio processor & auto-archiver
+        env:
+          YOUTUBE_COOKIES_B64: ${{ secrets.YOUTUBE_COOKIES_B64 }}
         run: |
           echo "Triggered by: ${{ needs.precheck.outputs.reason }}"
+          if [ -n "${YOUTUBE_COOKIES_B64}" ]; then
+            echo "${YOUTUBE_COOKIES_B64}" | base64 -d > /tmp/yt_cookies.txt
+            export YT_COOKIES_FILE=/tmp/yt_cookies.txt
+          fi
           python3 durham_politics_tracker/live_meeting_daemon.py --once
+          rm -f /tmp/yt_cookies.txt

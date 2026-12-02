@@ -71,11 +71,19 @@ def score_transcript_reliability(text: str, duration_sec: float = 0.0) -> Dict[s
     }
 
 
+def _cookies_args() -> list:
+    cf = os.environ.get("YT_COOKIES_FILE", "").strip()
+    if cf and Path(cf).exists():
+        return ["--cookies", cf]
+    return []
+
+
 def fetch_captions_transcript(url: str, out_dir: Path, vid: str) -> Optional[str]:
     """Downloads English VTT captions and returns cleaned timestamped text."""
     out_tmpl = str(out_dir / f"{vid}.%(ext)s")
     cmd = [
         YT_DLP,
+        *_cookies_args(),
         "--write-auto-sub",
         "--write-sub",
         "--sub-lang", "en,en-US",
@@ -118,6 +126,7 @@ def transcribe_audio_asr(
     if not audio_path.exists():
         cmd = [
             YT_DLP,
+            *_cookies_args(),
             "--remote-components", "ejs:github",
             "-f", "bestaudio[ext=m4a]/bestaudio/best",
             "--no-warnings",
