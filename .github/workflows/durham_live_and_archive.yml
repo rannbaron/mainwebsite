@@ -2,13 +2,16 @@ name: Durham Live Meeting Monitor & Auto-Archiver (Hybrid)
 
 on:
   schedule:
-    # 1. Daily morning schedule sync & overnight archive catch-up (~8:00 AM EST / 9:00 AM EDT)
-    - cron: '0 13 * * *'
-    # 2. Meeting-window lightweight pre-checks (Mon-Fri ~8:00 AM - 10:45 PM ET, every 15 min)
-    #    13:00-23:45 UTC Mon-Fri = ~8:00 AM - 6:45 PM EST / 9:00 AM - 7:45 PM EDT
-    - cron: '*/15 13-23 * * 1-5'
-    #    00:00-03:45 UTC Tue-Sat = ~7:00 PM - 10:45 PM EST / 8:00 PM - 11:45 PM EDT Mon-Fri
-    - cron: '*/15 0-3 * * 2-6'
+    # 1. Daily 10:00 AM EST (11:00 AM EDT): scrape all official board portals (BOCC Legistar,
+    #    City of Durham Calendar RSS, DPS Simbli, YouTube), sync upcoming_meetings.json,
+    #    archive any overnight videos, and wait/record any daytime meeting (10:00 AM - 4:00 PM ET).
+    - cron: '0 15 * * *'
+    # 2. Weekdays 4:00 PM EST (5:00 PM EDT): check upcoming_meetings.json for evening meetings
+    #    (4:00 PM - 9:30 PM ET); if scheduled, sleep until 3 min before start and record; else exit in ~15s.
+    - cron: '0 21 * * 1-5'
+    # 3. Weekdays 8:45 AM EST (9:45 AM EDT): catch early-morning meetings (e.g., 9:00 AM BOCC Work Sessions)
+    #    from yesterday's 10 AM schedule sync; if none scheduled, exit in ~15s.
+    - cron: '45 13 * * 1-5'
   workflow_dispatch:
     inputs:
       force_run:
@@ -28,14 +31,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Stage 1: Ultra-cheap ($0.002/min) stdlib-only check on ubuntu-slim (~5 seconds)
+  # Stage 1: Schedule-driven pre-check on ubuntu-latest (free on public repo, reliable runner pool)
   precheck:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
       reason: ${{ steps.check.outputs.reason }}
       live_body: ${{ steps.check.outputs.live_body }}
+      wait_seconds: ${{ steps.check.outputs.wait_seconds }}
     env:
       DURHAM_OUTPUT_DIR: ${{ github.workspace }}/durhampolitics
     steps:
@@ -44,12 +48,15 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Run lightweight schedule sync & live detector (all Durham bodies)
+      - name: Run schedule sync & meeting window check (BOCC, City, DPS, YouTube)
         id: check
         run: |
-          FLAGS="--check-archive"
-          if [ "${{ github.event.schedule }}" = "0 13 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            FLAGS="--sync-schedule --check-archive"
+          if [ "${{ github.event.schedule }}" = "0 15 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FLAGS="--sync-schedule --check-archive --window-hours 6.0"
+          elif [ "${{ github.event.schedule }}" = "0 21 * * 1-5" ]; then
+            FLAGS="--window-hours 5.5"
+          else
+            FLAGS="--window-hours 1.5"
           fi
           python3 durham_politics_tracker/schedule_and_precheck.py $FLAGS
 
@@ -95,6 +102,15 @@ jobs:
         run: |
           git config user.name "Durham Politics Tracker Bot"
           git config user.email "bot@rannbar-on.com"
+
+      - name: Wait until scheduled meeting start (if ahead of window)
+        env:
+          WAIT_SECONDS: ${{ needs.precheck.outputs.wait_seconds }}
+        run: |
+          if [ -n "${WAIT_SECONDS}" ] && [ "${WAIT_SECONDS}" -gt 0 ]; then
+            echo "Sleeping ${WAIT_SECONDS}s until 3 minutes before scheduled meeting (${{ needs.precheck.outputs.reason }})..."
+            sleep "${WAIT_SECONDS}"
+          fi
 
       - name: Run live real-time audio processor & auto-archiver
         env:

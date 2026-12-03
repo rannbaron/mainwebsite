@@ -1,20 +1,62 @@
 {
-  "updated_at": "2026-12-02T11:42:41.620176+00:00",
+  "updated_at": "2026-12-03T16:23:54.912736+00:00",
   "portals": {
     "bocc": "https://durhamcounty.legistar.com/Calendar.aspx",
-    "city": "https://cityordinances.durhamnc.gov/OnBaseAgendaOnline",
-    "city_calendar": "https://www.durhamnc.gov/AgendaCenter",
-    "dps": "https://www.dpsnc.net/page/board-of-education"
+    "city": "https://www.durhamnc.gov/Calendar.aspx",
+    "city_onbase": "https://cityordinances.durhamnc.gov/OnBaseAgendaOnline",
+    "dps": "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=36030397",
+    "planning": "https://www.durhamnc.gov/361/Durham-Planning-Commission",
+    "jccpc": "https://durhamnc.gov/368/Joint-City-County-Planning-Committee"
   },
   "meetings": [
+    {
+      "body_id": "bpac",
+      "title": "Bicycle and Pedestrian Advisory Commission Planning & Policy Committee Virtual Meeting",
+      "date": "2026-12-03",
+      "time_et": "06:30 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11109",
+      "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "city_housing_committees",
+      "title": "Durham Workforce Development Board Meeting",
+      "date": "2026-12-03",
+      "time_et": "08:30 AM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11107",
+      "source": "city_rss_calendar"
+    },
     {
       "body_id": "city",
       "video_id": "tK-Tiwg8mek",
       "title": "Durham City Council December 7, 2026",
-      "date": "",
+      "date": "2026-12-07",
       "time_et": "",
       "video_url": "https://www.youtube.com/watch?v=tK-Tiwg8mek",
       "source": "youtube_upcoming"
+    },
+    {
+      "body_id": "city",
+      "title": "City Council Regular Business Meeting",
+      "date": "2026-12-07",
+      "time_et": "07:00 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=10439",
+      "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "bocc",
+      "title": "Board of County Commissioners",
+      "date": "2026-12-07",
+      "time_et": "9:00 AM",
+      "agenda_url": "https://durhamcounty.legistar1.com/durhamcounty/meetings/2026/12/1481_A_Board_of_County_Commissioners_26-12-07_Meeting_Agenda.pdf",
+      "source": "legistar_api"
+    },
+    {
+      "body_id": "city",
+      "title": "City Council Work Session",
+      "date": "2026-12-10",
+      "time_et": "01:00 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=10460",
+      "source": "city_rss_calendar"
     }
   ]
 }

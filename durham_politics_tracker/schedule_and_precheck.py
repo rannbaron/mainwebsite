@@ -18,6 +18,7 @@ AND locally via systemd timer with ZERO `apt-get` or `pip install` dependencies:
 """
 
 import argparse
+import html as html_lib
 import json
 import os
 import re
@@ -97,6 +98,88 @@ def fetch_bocc_legistar_schedule() -> List[Dict[str, Any]]:
             })
     except Exception as e:
         print(f"[Precheck] Legistar parse warning: {e}")
+    return events
+
+
+def fetch_city_rss_schedule() -> List[Dict[str, Any]]:
+    """Queries Durham City's official CivicPlus Calendar RSS for upcoming Council & City board meetings."""
+    url = "https://www.durhamnc.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml"
+    raw = http_get(url, accept="application/rss+xml,application/xml,text/xml")
+    if not raw:
+        return []
+    today = datetime.now(ET).strftime("%Y-%m-%d")
+    events = []
+    for m in re.finditer(r"<item>([\s\S]*?)</item>", raw):
+        blk = m.group(1)
+        mt = re.search(r"<title>([\s\S]*?)</title>", blk)
+        md = re.search(r"<description>([\s\S]*?)</description>", blk)
+        ml = re.search(r"<link>([\s\S]*?)</link>", blk)
+        if not mt:
+            continue
+        title = html_lib.unescape(re.sub(r"<[^>]+>|\s+", " ", mt.group(1))).strip()
+        if title.lower().startswith("public hearing notice"):
+            continue
+        body_id = classify_stream("city_channel", title)
+        if not body_id:
+            continue
+        desc = html_lib.unescape(md.group(1)) if md else ""
+        # Example: <strong>Event date:</strong> December 7, 2026 <br><strong>Event Time: </strong>07:00 PM -
+        m_dt = re.search(r"Event date:\s*</?[^>]*>\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})", desc, re.I)
+        m_tm = re.search(r"Event Time:\s*</?[^>]*>\s*(\d{1,2}:\d{2}\s*[AP]M)", desc, re.I)
+        if not m_dt:
+            continue
+        try:
+            dt_obj = datetime.strptime(m_dt.group(1).strip(), "%B %d, %Y")
+            date_part = dt_obj.strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+        if date_part < today:
+            continue
+        time_part = m_tm.group(1).strip() if m_tm else "7:00 PM"
+        link = html_lib.unescape(ml.group(1).strip()) if ml else "https://www.durhamnc.gov/Calendar.aspx"
+        events.append({
+            "body_id": body_id,
+            "title": title,
+            "date": date_part,
+            "time_et": time_part,
+            "agenda_url": link,
+            "source": "city_rss_calendar",
+        })
+    return events
+
+
+def fetch_dps_simbli_schedule() -> List[Dict[str, Any]]:
+    """Queries DPS Board of Education's official Simbli meeting listing for upcoming Board meetings."""
+    url = "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=36030397"
+    raw = http_get(url)
+    if not raw:
+        return []
+    today = datetime.now(ET).strftime("%Y-%m-%d")
+    events = []
+    for row in re.findall(r"<tr[^>]*>([\s\S]*?)</tr>", raw, re.I):
+        txt = html_lib.unescape(re.sub(r"<[^>]+>|\s+", " ", row)).strip()
+        m = re.match(r"^(\d{1,2}/\d{1,2}/\d{4})\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)\s+(.+?)(?:\s+(?:Published|UnPublished)\b|$)", txt, re.I)
+        if not m:
+            continue
+        try:
+            dt_obj = datetime.strptime(m.group(1), "%m/%d/%Y")
+            date_part = dt_obj.strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+        if date_part < today:
+            continue
+        time_part = m.group(2).strip()
+        title = m.group(3).strip()
+        if not re.search(r"board|meeting|session|work|special|retreat|hearing", title, re.I):
+            continue
+        events.append({
+            "body_id": "dps",
+            "title": f"DPS {title}" if not title.lower().startswith("dps") else title,
+            "date": date_part,
+            "time_et": time_part,
+            "agenda_url": url,
+            "source": "dps_simbli",
+        })
     return events
 
 
@@ -266,19 +349,34 @@ def parse_et_datetime(date_str: str, time_str: str) -> Optional[datetime]:
     return None
 
 
-def is_within_scheduled_window(upcoming: List[Dict[str, Any]], now_et: datetime) -> Optional[Dict[str, Any]]:
-    """Returns a scheduled meeting if now is within [start - 10m, start + 45m]."""
+def find_upcoming_in_window(upcoming: List[Dict[str, Any]], now_et: datetime, window_hours: float = 0.0) -> Optional[tuple]:
+    """
+    Returns (event, wait_seconds) if a meeting is either:
+      - currently inside [start - 10m, start + 45m] -> wait_seconds = 0
+      - or starting within the next `window_hours` -> wait_seconds = max(0, (start - 3m) - now)
+    Picks the earliest matching meeting.
+    """
+    best = None
     for ev in upcoming:
         dt = None
         if ev.get("start_epoch"):
             dt = datetime.fromtimestamp(ev["start_epoch"], tz=ET)
         elif ev.get("date") and ev.get("time_et"):
             dt = parse_et_datetime(ev.get("date", ""), ev.get("time_et", ""))
-        if dt:
-            delta_min = (now_et - dt).total_seconds() / 60.0
-            if -10.0 <= delta_min <= 45.0:
-                return ev
-    return None
+        if not dt:
+            continue
+        delta_sec = (dt - now_et).total_seconds()
+        # Already started within last 45m, or starting within 10m
+        if -45 * 60 <= delta_sec <= 10 * 60:
+            cand = (0, dt, ev)
+        elif window_hours > 0 and 10 * 60 < delta_sec <= window_hours * 3600:
+            wait_sec = max(0, int(delta_sec - 180))  # wake 3 min before scheduled start
+            cand = (wait_sec, dt, ev)
+        else:
+            continue
+        if best is None or cand[1] < best[1]:
+            best = cand
+    return (best[2], best[0]) if best else None
 
 
 def _extract_yt_id(url: str) -> str:
@@ -319,6 +417,7 @@ def main():
     parser.add_argument("--sync-schedule", action="store_true", help="Refresh upcoming_meetings.json from official portals")
     parser.add_argument("--check-archive", action="store_true", help="Also trigger if a recent finished meeting isn't in DB")
     parser.add_argument("--lookback-days", type=int, default=21, help="Only flag unarchived completed videos from the last N days")
+    parser.add_argument("--window-hours", type=float, default=0.0, help="Look ahead N hours for scheduled meetings and emit wait_seconds")
     args = parser.parse_args()
 
     now_et = datetime.now(ET)
@@ -351,10 +450,13 @@ def main():
 
     if args.sync_schedule or cache_stale:
         bocc_sched = fetch_bocc_legistar_schedule()
+        city_sched = fetch_city_rss_schedule()
+        dps_sched = fetch_dps_simbli_schedule()
+        print(f"[Precheck] Portal counts: BOCC={len(bocc_sched)}, City={len(city_sched)}, DPS={len(dps_sched)}, YouTube={len(upcoming_all)}")
         merged = []
         seen_keys = set()
-        for ev in upcoming_all + bocc_sched:
-            key = (ev.get("body_id"), ev.get("date"), ev.get("title", "")[:40].lower())
+        for ev in upcoming_all + bocc_sched + city_sched + dps_sched:
+            key = (ev.get("body_id"), ev.get("date"), ev.get("time_et", "").strip().upper())
             if key not in seen_keys:
                 seen_keys.add(key)
                 merged.append(ev)
@@ -364,9 +466,9 @@ def main():
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "portals": {
                 "bocc": "https://durhamcounty.legistar.com/Calendar.aspx",
-                "city": "https://cityordinances.durhamnc.gov/OnBaseAgendaOnline",
-                "city_calendar": "https://www.durhamnc.gov/AgendaCenter",
-                "dps": "https://www.dpsnc.net/page/board-of-education",
+                "city": "https://www.durhamnc.gov/Calendar.aspx",
+                "city_onbase": "https://cityordinances.durhamnc.gov/OnBaseAgendaOnline",
+                "dps": "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=36030397",
                 "planning": "https://www.durhamnc.gov/361/Durham-Planning-Commission",
                 "jccpc": "https://durhamnc.gov/368/Joint-City-County-Planning-Committee",
             },
@@ -381,17 +483,19 @@ def main():
     should_run = False
     reason = "idle"
     live_body = ""
+    wait_seconds = 0
 
     if live_hits:
         should_run = True
         live_body = live_hits[0]["body_id"]
         reason = f"live_stream_detected:{live_body}:{live_hits[0]['video_id']}"
     else:
-        sched_hit = is_within_scheduled_window(active_upcoming, now_et)
-        if sched_hit:
+        sched_match = find_upcoming_in_window(active_upcoming, now_et, window_hours=args.window_hours)
+        if sched_match:
+            sched_hit, wait_seconds = sched_match
             should_run = True
             live_body = sched_hit.get("body_id", "")
-            reason = f"scheduled_meeting_window:{live_body}:{sched_hit.get('date')}"
+            reason = f"scheduled_meeting:{live_body}:{sched_hit.get('date')}_{sched_hit.get('time_et', '').replace(' ', '')}"
         elif args.check_archive:
             existing = load_existing_video_ids()
             unarchived = [
@@ -409,6 +513,7 @@ def main():
         "should_run": "true" if should_run else "false",
         "reason": reason,
         "live_body": live_body,
+        "wait_seconds": str(wait_seconds),
     })
 
 
