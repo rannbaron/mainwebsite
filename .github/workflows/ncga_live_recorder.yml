@@ -2,19 +2,28 @@ name: NCGA Live Room Recorder (House, Senate & Committees)
 
 on:
   schedule:
-    # Precheck every 15 min, ~6:00 AM - 11:45 PM ET, every day
-    - cron: '*/15 11-23 * * *'
-    - cron: '*/15 0-4 * * *'
+    # 4 daily shift anchors (~8:30 AM, 1:30 PM, 6:30 PM, 10:30 PM EST / +1h EDT):
+    # - Quiet/out-of-session days: precheck exits in ~20s (28 runs/week instead of ~500).
+    # - Session days (or live chamber speech): record job runs a 4.8h shift watching the
+    #   live calendar AND probing all 14 Icecast rooms every 3 min for pop-up meetings.
+    - cron: '30 13 * * *'
+    - cron: '30 18 * * *'
+    - cron: '30 23 * * *'
+    - cron: '30 3 * * *'
   workflow_dispatch:
     inputs:
       force_record:
-        description: 'Skip precheck and run the recorder now'
+        description: 'Skip precheck and run a 4.8h adaptive shift now'
         required: false
         default: false
         type: boolean
 
 permissions:
   contents: write
+
+concurrency:
+  group: "ncga-live-recorder"
+  cancel-in-progress: false
 
 jobs:
   precheck:
@@ -28,9 +37,9 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: nc_politics_tracker/scripts
-      - name: Check NCGA schedule (stdlib only)
+      - name: Check NCGA schedule, bill boards & live chamber audio
         id: check
-        run: python3 nc_politics_tracker/scripts/ncga_live_recorder.py --check --out-dir /tmp/ncga
+        run: python3 nc_politics_tracker/scripts/ncga_live_recorder.py --check --check-window-hours 5.5 --out-dir /tmp/ncga
 
   record:
     needs: precheck
@@ -49,7 +58,7 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           python3 -m pip install --quiet --user yt-dlp || pipx install yt-dlp || true
-      - name: Record scheduled rooms -> GitHub Release assets (ncga-audio-YYYY-MM)
+      - name: Run 4.8h adaptive shift (calendar + 14-room pop-up speech detection -> GitHub Release)
         run: |
           echo "Precheck events: ${{ needs.precheck.outputs.events }}"
-          python3 nc_politics_tracker/scripts/ncga_live_recorder.py --once --upload-release --out-dir "$RUNNER_TEMP/ncga"
+          python3 nc_politics_tracker/scripts/ncga_live_recorder.py --shift-hours 4.8 --upload-release --out-dir "$RUNNER_TEMP/ncga"

@@ -25,6 +25,7 @@ Output: <out-dir>/<YYYY-MM-DD>/<YYYY-MM-DD>_<room>_<HHMM>_<slug>.partN.mp3 + .js
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import html
 import json
 import os
@@ -64,6 +65,7 @@ ROOM_STREAMS = {
 }
 
 SILENCE_DB = -48.0          # mean_volume below this over a check window = silent (idle room ≈ -57 dB, speech ≈ -25..-35 dB)
+SPEECH_TRIGGER_DB = -45.0   # unscheduled room probe above this triggers ad-hoc pop-up recording
 CHECK_EVERY_SEC = 300       # loudness check cadence
 SILENT_CHECKS_TO_STOP = 3   # 3 x 5 min = 15 min of silence
 MIN_AFTER_START_SEC = 20 * 60
@@ -388,6 +390,159 @@ def run_once(out_dir: Path, upload: bool, hard_cap_sec: int) -> int:
     return 0
 
 
+def probe_room_db(room: str, seconds: int = 4) -> Optional[float]:
+    """Samples `seconds` from a live NCGA Icecast room and returns mean_volume in dB."""
+    url = ROOM_STREAMS.get(room)
+    if not url or not shutil.which("ffmpeg"):
+        return None
+    try:
+        r = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostats", "-t", str(seconds), "-i", url,
+             "-af", "volumedetect", "-f", "null", "-"],
+            capture_output=True, text=True, timeout=seconds + 15,
+        )
+        m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", r.stderr)
+        return float(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
+def chamber_board_active(debug: bool = False) -> List[str]:
+    """Checks dashboard.ncleg.gov ChamberDisplayText for active House/Senate floor sessions."""
+    active: List[str] = []
+    bi = biennium(datetime.now(ET))
+    for ch, room in (("H", "house"), ("S", "senate")):
+        try:
+            raw = fetch(f"https://dashboard.ncleg.gov/api/Services/ChamberDisplayText/{bi}/{ch}", timeout=12)
+            raw = json.loads(raw) if raw.strip().startswith('"') else raw
+            raw = re.sub(r"<style[\s\S]*?</style>", " ", raw, flags=re.I)
+            txt = clean(raw)
+            if debug:
+                log(f"[board:{room}] {txt[:220]}")
+            # Only trigger on active floor business, NOT static adjournment / next-session notices
+            is_idle = bool(re.search(r"not in session|adjourned|no session|next session|reconvene|convenes\s+on|will\s+convene", txt, re.I))
+            has_business = bool(re.search(r"\b(HB|SB|HR|SR|HJR|SJR)\s*\d+|\b(2nd|3rd)\s+Reading|\bAmendment\b|\bConcurrence\b|\bVeto\b|\bIn Session\b", txt, re.I))
+            if txt and has_business and not is_idle:
+                active.append(room)
+        except Exception:
+            pass
+    return active
+
+
+def run_shift(out_dir: Path, upload: bool, shift_hours: float) -> int:
+    """
+    Adaptive shift recorder for GitHub Actions (~4.8h shift):
+      - Refreshes ncleg.gov calendar every 3 min (catches pop-up committees & delayed starts)
+      - Probes all 14 Icecast rooms every 3 min for unscheduled speech (> -45 dB)
+      - Uploads each recording + marker to GitHub Releases immediately upon completion
+    """
+    t_end = time.time() + shift_hours * 3600.0
+    tmp = out_dir / ".markers"
+    tmp.mkdir(parents=True, exist_ok=True)
+    active_rooms: Dict[str, threading.Thread] = {}
+    recorded_keys: set = set()
+    lock = threading.Lock()
+    results: List[Dict[str, Any]] = []
+
+    def launch_event(ev: Dict[str, Any], part: int = 1) -> None:
+        st = datetime.fromisoformat(ev["start"])
+        rem_cap = max(300, int(t_end - time.time()))
+        if upload:
+            gh_marker(gh_tag(st), ev["key"], {"status": "recording", "part": part,
+                      "host": os.environ.get("GITHUB_RUN_ID", os.uname().nodename)}, tmp)
+
+        def _run() -> None:
+            meta = record_event(ev, out_dir, rem_cap, part)
+            with lock:
+                results.append(meta)
+            if upload:
+                tag = gh_tag(st)
+                day_dir = out_dir / st.strftime("%Y-%m-%d")
+                for f in sorted(day_dir.glob(f"{ev['key']}_*.part{part}.*")):
+                    r = gh("release", "upload", tag, str(f), "--clobber")
+                    log(f"[upload] {f.name} rc={r.returncode} {r.stderr.strip()[:200]}")
+                gh_marker(tag, ev["key"], {"status": meta.get("status", "done"), "part": part,
+                                           "file": meta.get("file"), "bytes": meta.get("bytes")}, tmp)
+
+        t = threading.Thread(target=_run, daemon=False)
+        room = ev.get("room") or ev["key"]
+        active_rooms[room] = t
+        recorded_keys.add(ev["key"])
+        t.start()
+
+    log(f"Starting NCGA adaptive shift ({shift_hours:.1f}h, monitoring calendar + all {len(ROOM_STREAMS)} Icecast rooms)")
+    while time.time() < t_end - 120:
+        # Clean finished room threads
+        for rm in [r for r, th in active_rooms.items() if not th.is_alive()]:
+            active_rooms.pop(rm, None)
+
+        now = datetime.now(ET)
+        # 1. Check live schedule for newly starting or pop-up scheduled meetings
+        try:
+            sched = load_schedule()
+        except Exception as e:
+            log(f"[warn] schedule refresh error: {e}")
+            sched = []
+
+        for ev in sched:
+            if ev["key"] in recorded_keys:
+                continue
+            if not (ev.get("stream_url") or ev.get("has_stream_badge")):
+                continue
+            room = ev.get("room") or ev["key"]
+            if room in active_rooms:
+                continue
+            st = datetime.fromisoformat(ev["start"])
+            if now - timedelta(minutes=60) <= st <= now + timedelta(minutes=5):
+                part = 1
+                if upload:
+                    tag = gh_tag(st)
+                    assets = gh_assets(tag)
+                    if f"{ev['key']}.marker.json" in assets:
+                        mk = gh_read_marker(tag, ev["key"], tmp) or {}
+                        if mk.get("status") == "capped" and st >= now - timedelta(hours=14):
+                            part = int(mk.get("part", 1)) + 1
+                        else:
+                            recorded_keys.add(ev["key"])
+                            continue
+                launch_event(ev, part)
+
+        # 2. Probe idle Icecast rooms for unscheduled / pop-up speech (> SPEECH_TRIGGER_DB)
+        idle_rooms = [r for r in ROOM_STREAMS.keys() if r not in active_rooms]
+        if idle_rooms and shutil.which("ffmpeg"):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+                futs = {ex.submit(probe_room_db, rm, 4): rm for rm in idle_rooms}
+                for fut in concurrent.futures.as_completed(futs):
+                    rm = futs[fut]
+                    db = fut.result()
+                    if db is not None and db > SPEECH_TRIGGER_DB and rm not in active_rooms:
+                        log(f"[pop-up] Unscheduled speech detected in room={rm} ({db:.1f} dB > {SPEECH_TRIGGER_DB} dB) — starting recording!")
+                        now_et = datetime.now(ET)
+                        key = f"{now_et.strftime('%Y-%m-%d')}_{rm}_{now_et.strftime('%H%M')}"
+                        ev = {
+                            "key": key,
+                            "start": now_et.isoformat(timespec="seconds"),
+                            "title": f"Unscheduled Live Audio ({rm.upper()})",
+                            "location": rm.upper(),
+                            "room": rm,
+                            "stream_url": ROOM_STREAMS[rm],
+                            "event_id": "",
+                            "has_stream_badge": True,
+                            "slug": f"unscheduled-{rm}",
+                        }
+                        launch_event(ev, 1)
+
+        # Sleep 3 min between polls (or until shift end)
+        sleep_s = min(180.0, max(5.0, (t_end - 120) - time.time()))
+        time.sleep(sleep_s)
+
+    log(f"Shift window ended; waiting for {len(active_rooms)} active room(s) to finish & upload...")
+    for th in list(active_rooms.values()):
+        th.join(timeout=600)
+    (out_dir / "last_run.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    return 0
+
+
 def run_daemon(out_dir: Path, hard_cap_sec: int) -> int:
     lock_p = out_dir / ".recorder.lock"
     import fcntl
@@ -426,7 +581,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--schedule", action="store_true")
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--shift-hours", type=float, default=0.0, help="Run adaptive shift (calendar + 14-room speech probe) for N hours")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check-window-hours", type=float, default=5.5, help="Look-ahead hours for --check (default 5.5h for 4-shift cadence)")
     ap.add_argument("--daemon", action="store_true")
     ap.add_argument("--upload-release", action="store_true")
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT))
@@ -453,23 +610,33 @@ def main() -> int:
         print("board entries:", len(meta.get("chamber_board_timeline", [])))
         return 0
     if a.check:
-        # Lightweight stdlib-only precheck for GitHub Actions: is any event starting soon,
-        # just started, or possibly due for a capped-recording resume (5h15m..6h15m / 10h30m..11h30m)?
+        # Adaptive shift precheck: wake up if ANY meeting is scheduled within the next
+        # `check_window_hours` (default 5.5h), OR chamber bill board is active, OR House/Senate room has live speech.
         now = datetime.now(ET)
         hits = []
+        win_min = int(a.check_window_hours * 60)
         for e in load_schedule():
             if not (e.get("stream_url") or e.get("has_stream_badge")):
                 continue
-            mins = (now - datetime.fromisoformat(e["start"])).total_seconds() / 60
-            if -14 <= mins <= 60 or 315 <= mins <= 375 or 630 <= mins <= 690:
+            mins = (datetime.fromisoformat(e["start"]) - now).total_seconds() / 60
+            if -60 <= mins <= win_min:
                 hits.append(e["key"])
-        log(f"precheck hits: {hits}")
+        for ch in chamber_board_active(debug=True):
+            hits.append(f"board_active:{ch}")
+        if not hits and shutil.which("ffmpeg"):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+                for rm, db in zip(("house", "senate"), ex.map(lambda r: probe_room_db(r, 4), ("house", "senate"))):
+                    if db is not None and db > SPEECH_TRIGGER_DB:
+                        hits.append(f"live_speech:{rm}:{db:.1f}dB")
+        log(f"precheck hits (window={a.check_window_hours}h): {hits}")
         gh_out = os.environ.get("GITHUB_OUTPUT")
         if gh_out:
             with open(gh_out, "a") as fh:
                 fh.write(f"should_run={'true' if hits else 'false'}\n")
-                fh.write(f"events={' '.join(hits)}\n")
+                fh.write(f"events={' '.join(hits[:12])}\n")
         return 0
+    if a.shift_hours > 0:
+        return run_shift(out_dir, a.upload_release, a.shift_hours)
     if a.once:
         return run_once(out_dir, a.upload_release, (a.hard_cap_min or 320) * 60)
     if a.daemon:
