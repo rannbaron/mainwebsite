@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T16:23:54.912736+00:00",
+  "updated_at": "2026-12-04T10:28:17.239731+00:00",
   "portals": {
     "bocc": "https://durhamcounty.legistar.com/Calendar.aspx",
     "city": "https://www.durhamnc.gov/Calendar.aspx",
@@ -9,22 +9,6 @@
     "jccpc": "https://durhamnc.gov/368/Joint-City-County-Planning-Committee"
   },
   "meetings": [
-    {
-      "body_id": "bpac",
-      "title": "Bicycle and Pedestrian Advisory Commission Planning & Policy Committee Virtual Meeting",
-      "date": "2026-12-03",
-      "time_et": "06:30 PM",
-      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11109",
-      "source": "city_rss_calendar"
-    },
-    {
-      "body_id": "city_housing_committees",
-      "title": "Durham Workforce Development Board Meeting",
-      "date": "2026-12-03",
-      "time_et": "08:30 AM",
-      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11107",
-      "source": "city_rss_calendar"
-    },
     {
       "body_id": "city",
       "video_id": "tK-Tiwg8mek",
@@ -51,11 +35,43 @@
       "source": "legistar_api"
     },
     {
+      "body_id": "planning",
+      "title": "Durham Planning Commission Meeting",
+      "date": "2026-12-08",
+      "time_et": "05:30 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11114",
+      "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "boa",
+      "title": "Board of Adjustment Meeting",
+      "date": "2026-12-08",
+      "time_et": "08:30 AM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11110",
+      "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "bpac",
+      "title": "Durham Bicycle and Pedestrian Advisory Commission Community Engagement Committee Virtual Meeting",
+      "date": "2026-12-09",
+      "time_et": "06:00 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11122",
+      "source": "city_rss_calendar"
+    },
+    {
       "body_id": "city",
-      "title": "City Council Work Session",
+      "title": "RDU Airport Authority Committee Work Session",
       "date": "2026-12-10",
       "time_et": "01:00 PM",
-      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=10460",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11124",
+      "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "bpac",
+      "title": "Bicycle & Pedestrian Advisory Commission Development Review Committee Meeting",
+      "date": "2026-12-10",
+      "time_et": "06:30 PM",
+      "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11125",
       "source": "city_rss_calendar"
     }
   ]
