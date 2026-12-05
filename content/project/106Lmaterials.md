@@ -133,7 +133,7 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | 3-1 | 01/18/27 |  | *MLK Day* |  |  |  |  |
 | Lab: | 01/19/27 |  | [Modeling with Trig Functions](/duke/labs106.2018pdfs/Lab2.Trig.Models.pdf) | Report: Global Warming (*Group*) | 01/27/27 |  |  |
 | 3-2 | 01/20/27 |  | Differentiating Inverse Trigonometric Functions | [Worksheet](/duke/classworksheets106Lpdfs/3-2.pdf) | 01/25/27 |  | [Differentiating Inverse Trig Functions](https://www.khanacademy.org/math/calculus-1/cs1-derivatives-chain-rule-and-other-advanced-topics#cs1-derivatives-of-inverse-trigonometric-functions) |
-| Lab: | 01/21/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) |  | 01/29/27 |  |  |
+| Lab: | 01/21/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) |  |  |  |  |
 | 3-3 | 01/22/27 |  | Trig Related Rates | [Worksheet](/duke/classworksheets106Lpdfs/3-3.pdf) | 01/25/27 |  | [Trig Related Rates](https://www.khanacademy.org/math/differential-calculus/dc-context-app/dc-related-rates-intro/v/related-rates-example-with-trigonometry?modal=1) |
 | 4-1 | 01/25/27 |  | Position from Acceleration | [Worksheet](/duke/classworksheets106Lpdfs/4-1.pdf) | 02/01/27 |  |  |
 | Lab: | 01/26/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) | Report: Understanding Gravity (*Group*) | 02/03/27 |  |  |
@@ -170,27 +170,27 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | 10-3 | 03/12/27 |  | *Spring Break* |  |  |  |  |
 | 11-1 | 03/15/27 |  | Intro to Differential Equations Part I | [Worksheet](/duke/classworksheets106Lpdfs/11-1.pdf) | 03/22/27 |  | [Intro to Differential Equations](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations#differential-equations-intro) |
 | Lab: | 03/16/27 |  | Midterm 2 | Material: day 4-1 to day 8-3 |  |  |  |
-| 11-2 | 03/17/27 |  | Intro to Differential Equations Part II | [Worksheet](/duke/classworksheets106Lpdfs/11-2.pdf) | *See 11-1!* |  |  |
-| Lab: | 03/18/27 |  | [Growth and Decay](/duke/labs106.2018pdfs/Lab8.Growth.and.Decay.pdf) | *Individual submission* of lab | 03/24/27 |  |  |
+| 11-2 | 03/17/27 |  | Intro to Differential Equations Part II | [Worksheet](/duke/classworksheets106Lpdfs/11-2.pdf) | 03/22/27 |  |  |
+| Lab: | 03/18/27 |  | [Growth and Decay](/duke/labs106.2018pdfs/Lab8.Growth.and.Decay.pdf) | *Individual submission* of lab | 03/26/27 |  |  |
 | 11-3 | 03/19/27 |  | Slope Fields | [Worksheet](/duke/classworksheets106Lpdfs/11-3.pdf) | 03/22/27 |  | [Slope Fields](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/slope-fields/v/creating-a-slope-field?modal=1) |
 | 12-1 | 03/22/27 |  | Equilibria | [Worksheet](/duke/classworksheets106Lpdfs/12-1.pdf) | 03/29/27 |  |  |
 | Lab: | 03/23/27 |  | [Playing with Differential Equations](/duke/labs106.2018pdfs/Lab9.Playing.with.Differential.Equations.pdf) |  |  | [Geogebra Applet](https://www.geogebra.org/m/W7dAdgqc) |  |
 | 12-2 | 03/24/27 |  | Separation of Variables | [Worksheet](/duke/classworksheets106Lpdfs/12-2.pdf) | 03/29/27 |  | [Separation of Variables](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/separable-equations/v/separable-differential-equations-introduction) |
 | Lab: | 03/25/27 |  | [Playing with Differential Equations](/duke/labs106.2018pdfs/Lab9.Playing.with.Differential.Equations.pdf) | Report: Short Report (*Group*) | 04/02/27 | [Geogebra Applet](https://www.geogebra.org/m/W7dAdgqc) |  |
-| 12-3 | 03/26/27 |  | Separation of Variables (cont.) |  | *See 12-2!* |  |  |
+| 12-3 | 03/26/27 |  | Separation of Variables (cont.) | *See 12-2!* |  |  |  |
 | 13-1 | 03/29/27 |  | Newton's Law of Cooling | [Worksheet](/duke/classworksheets106Lpdfs/13-1.pdf) | 04/05/27 |  | [Exponential Models](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/exponential-models-diff-eq/v/modeling-population-with-simple-differential-equation) |
 | Lab: | 03/30/27 |  | [Euler's Method](/duke/labs106.2018pdfs/Lab10.Eulers.Method.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1Uh7IwAZVf6JFu9Is6n2oMVfCD47hi2rmNH9g4YbsCtc/edit?usp=sharing) | [Euler's Method](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/eulers-method-tutorial/v/eulers-method) |
 | 13-2 | 03/31/27 |  | Mixing Problems | [Worksheet](/duke/classworksheets106Lpdfs/13-2.pdf) | 04/05/27 |  | [Newton's Law of Cooling](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/exponential-models-diff-eq/v/newtons-law-of-cooling?modal=1) |
 | Lab: | 04/01/27 |  | [Euler's Method](/duke/labs106.2018pdfs/Lab10.Eulers.Method.pdf) | Report: Short Report (*Group*) | 04/09/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1Uh7IwAZVf6JFu9Is6n2oMVfCD47hi2rmNH9g4YbsCtc/edit?usp=sharing) |  |
-| 13-3 | 04/02/27 |  | *Workday for worksheets 13-1 and 13-2* |  | *See 13-1 and 13-2!* |  |  |
+| 13-3 | 04/02/27 |  | *Workday for worksheets 13-1 and 13-2* | *See 13-1 and 13-2!* |  |  |  |
 | 14-1 | 04/05/27 |  | Heating and Mixing: Advanced Applications | [Worksheet](/duke/classworksheets106Lpdfs/14-1.pdf) | 04/12/27 | *No Quiz today!* |  |
 | Lab: | 04/06/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  |  |  |  |
 | 14-2 | 04/07/27 |  | The Logistic Model for Population | [Worksheet](/duke/classworksheets106Lpdfs/14-2.pdf) | 04/12/27 |  | [The Logistic Model](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/logistic-differential-equation/v/modeling-population-with-differential-equations) |
 | Lab: | 04/08/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  |  |  |  |
-| 14-3 | 04/09/27 |  | The Logistic Model for Population (cont.) |  | *See 14-2!* |  |  |
+| 14-3 | 04/09/27 |  | The Logistic Model for Population (cont.) | *See 14-2!* |  |  |  |
 | 15-1 | 04/12/27 |  | Populations Models with Migration | [Worksheet](/duke/classworksheets106Lpdfs/15-1.pdf) | 04/19/27 |  |  |
 | Lab: | 04/13/27 |  | [Logistic Model with Harvesting](/duke/labs106.2018pdfs/Lab12.Harvesting.Logistic.Populations.pdf) |  |  | [Applet](/duke/applets/logistic/) |  |
-| 15-2 | 04/14/27 |  | Populations Models with Migration (cont.) |  | *See 15-1* |  |  |
+| 15-2 | 04/14/27 |  | Populations Models with Migration (cont.) | *See 15-1!* |  |  |  |
 | Lab: | 04/15/27 |  | [Logistic Model with Harvesting](/duke/labs106.2018pdfs/Lab12.Harvesting.Logistic.Populations.pdf) | Report: Short Report (*Group*) | 04/23/27 | [Applet](/duke/applets/logistic/) <br /> |  |
 | 15-3 | 04/16/27 |  | The Logistic Model – Applications | [Worksheet](/duke/classworksheets106Lpdfs/15-3.pdf) | 04/21/27 |  |  |
 | 16-1 | 04/19/27 |  | Midterm 3 | Material: Day 9-1 to Day 14-3 |  | *No Quiz today!* |  |
