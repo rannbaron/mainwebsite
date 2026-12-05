@@ -139,32 +139,32 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | Lab: | 01/26/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) | Report: Understanding Gravity (*Group*) | 02/03/27 |  |  |
 | 4-2 | 01/27/27 |  | Areas Under Curves: Distance from Velocity | [Worksheet](/duke/classworksheets106Lpdfs/4-2.pdf) | 02/01/27 |  |  |
 | Lab: | 01/28/27 |  | [Sums and Sigma Notation](/duke/labs106.2018pdfs/Lab4.Sums.pdf) |  |  |  | [Sigma Notation](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/v/sigma-notation-sum?modal=1) |
-| **4-3** | **01/29/27** |  | Areas Under Curves: Distance from Velocity (ctd.) | *See 4-2!* |  |  |  |
-| 5-1 | 02/01/27 |  | SNOW DAY! |  |  |  |  |
+| 4-3 | 01/29/27 |  | Left- and Right-Hand Sums | [Worksheet](/duke/classworksheets106Lpdfs/5-3.pdf) | 02/01/27 |  | [Riemann Sums](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/simple-riemann-approximation-using-rectangles) |
+| 5-1 | 02/01/27 |  | Midterm 1 | Material: Day 1-2 - Day 3-3 |  |  |  |
 | Lab: | 02/02/27 |  | [Sums and Sigma Notation](/duke/labs106.2018pdfs/Lab4.Sums.pdf) | Sums and Sigma Notation Quiz (Individual) | 02/04/27 |  | [Riemann Sums with Sigma](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/v/generalizing-a-left-riemann-sum-with-equally-spaced-rectangles?modal=1) |
-| 5-2 | 02/03/27 |  | Midterm 1 | Material: Day 1-2 - Day 3-3 |  |  |  |
-| Lab: | 02/04/27 |  | *NO LAB* |  |  |  |  |
-| 5-3 | 02/05/27 |  | Left- and Right-Hand Sums | [Worksheet](/duke/classworksheets106Lpdfs/5-3.pdf) | 02/08/27 |  | [Riemann Sums](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/simple-riemann-approximation-using-rectangles) |
-| 6-1 | 02/08/27 |  | From (Riemann Sums) to Definite Integrals | [Worksheet](/duke/classworksheets106Lpdfs/6-1.pdf) | 02/15/27 |  |  |
+| 5-2 | 02/03/27 |  | From (Riemann Sums) to Definite Integrals | [Worksheet](/duke/classworksheets106Lpdfs/6-1.pdf) | 02/08/27 |  |  |
+| Lab: | 02/04/27 |  | [Riemann Sums](/duke/labs106.2018pdfs/Lab5.Riemann.Sums.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1wsZdln4K8udDJSpjEcGlPzv4rwatJ8nzbNDY24rrXoU/edit?usp=sharing) |  |
+| 5-3 | 02/05/27 |  | LHS/RHS Precision and Geometric Integrals | [Worksheet](/duke/classworksheets106Lpdfs/6-2.pdf) | 02/08/27 |  |  |
+| 6-1 | 02/08/27 |  | Midpoint and Trapezoid Sums | [Worksheet](/duke/classworksheets106Lpdfs/6-3.pdf) | 02/15/27 | [Supplemental Video for Page 4](https://duke.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=4bcd69e1-1141-4fa4-b4f5-b28000e47a43) | [Midpoint](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/midpoint-sums?modal=1); [Trapezoid](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/trapezoidal-approximation-of-area-under-curve?modal=1) |
 | Lab: | 02/09/27 |  | [Riemann Sums](/duke/labs106.2018pdfs/Lab5.Riemann.Sums.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1wsZdln4K8udDJSpjEcGlPzv4rwatJ8nzbNDY24rrXoU/edit?usp=sharing) |  |
-| 6-2 | 02/10/27 |  | LHS/RHS Precision and Geometric Integrals | [Worksheet](/duke/classworksheets106Lpdfs/6-2.pdf) | 02/15/27 |  |  |
-| Lab: | 02/11/27 |  | [Riemann Sums](/duke/labs106.2018pdfs/Lab5.Riemann.Sums.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1wsZdln4K8udDJSpjEcGlPzv4rwatJ8nzbNDY24rrXoU/edit?usp=sharing) |  |
-| 6-3 | 02/12/27 |  | Midpoint and Trapezoid Sums | [Worksheet](/duke/classworksheets106Lpdfs/6-3.pdf) | 02/15/27 | [Supplemental Video for Page 4](https://duke.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=4bcd69e1-1141-4fa4-b4f5-b28000e47a43) | [Midpoint](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/midpoint-sums?modal=1); [Trapezoid](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/trapezoidal-approximation-of-area-under-curve?modal=1) |
-| 7-1 | 02/15/27 |  | Fundamental Theorem of Calculus (No Quiz) | [Worksheet](/duke/classworksheets106Lpdfs/7-1.pdf) | 02/22/27 |  | [FTC I Proof](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-integration-optional/v/intuition-for-second-fundamental-theorem-of-calculus?modal=1) |
-| Lab: | 02/16/27 |  | [Riemann Sums](/duke/labs106.2018pdfs/Lab5.Riemann.Sums.pdf) | Report: Riemann Sums (Group) | 02/24/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1wsZdln4K8udDJSpjEcGlPzv4rwatJ8nzbNDY24rrXoU/edit?usp=sharing) |  |
-| 7-2 | 02/17/27 |  | Constructing Antiderivatives | [Worksheet](/duke/classworksheets106Lpdfs/7-2.pdf) | 02/22/27 |  | [Reverse Power Rule](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-8a/v/indefinite-integrals-of-x-raised-to-a-power) |
-| Lab: | 02/18/27 |  | [Average Value of a Function](/duke/labs106.2018pdfs/Lab6.Average.Value.pdf) |  |  |  |  |
-| 7-3 | 02/19/27 |  | Integration by Substitution | [Worksheet](/duke/classworksheets106Lpdfs/7-3.pdf) | 02/22/27 |  | [Substitution](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-9/v/u-substitution) |
-| 8-1 | 02/22/27 |  | Integration by Parts | [Worksheet](/duke/classworksheets106Lpdfs/8-1.pdf) | 03/01/27 |  | [Parts](https://www.khanacademy.org/math/ap-calculus-bc/bc-integration-new/bc-6-11/v/deriving-integration-by-parts-formula) |
-| Lab: | 02/23/27 |  | [Average Value of a Function](/duke/labs106.2018pdfs/Lab6.Average.Value.pdf) | Report: Short Report (Group) | 03/03/27 |  |  |
-| 8-2 | 02/24/27 |  | Integration Practice | [Worksheet](/duke/classworksheets106Lpdfs/8-2.pdf) | 03/01/27 |  |  |
+| 6-2 | 02/10/27 |  | Fundamental Theorem of Calculus | [Worksheet](/duke/classworksheets106Lpdfs/7-1.pdf) | 02/15/27 |  | [FTC I Proof](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-integration-optional/v/intuition-for-second-fundamental-theorem-of-calculus?modal=1) |
+| Lab: | 02/11/27 |  | [Riemann Sums](/duke/labs106.2018pdfs/Lab5.Riemann.Sums.pdf) | Report: Riemann Sums (*Group*) | 02/19/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1wsZdln4K8udDJSpjEcGlPzv4rwatJ8nzbNDY24rrXoU/edit?usp=sharing) |  |
+| 6-3 | 02/12/27 |  | FTC I (*continued*) | *See 6-2!* |  |  |  |
+| 7-1 | 02/15/27 |  | Constructing Antiderivatives | [Worksheet](/duke/classworksheets106Lpdfs/7-2.pdf) | 02/22/27 |  | [Reverse Power Rule](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-8a/v/indefinite-integrals-of-x-raised-to-a-power) |
+| Lab: | 02/16/27 |  | [Average Value of a Function](/duke/labs106.2018pdfs/Lab6.Average.Value.pdf) |  |  |  |  |
+| 7-2 | 02/17/27 |  | Integration by Substitution | [Worksheet](/duke/classworksheets106Lpdfs/7-3.pdf) | 02/22/27 |  | [Substitution](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-9/v/u-substitution) |
+| Lab: | 02/18/27 |  | [Average Value of a Function](/duke/labs106.2018pdfs/Lab6.Average.Value.pdf) | Report: Short Report (*Group*) | 02/26/27 |  |  |
+| 7-3 | 02/19/27 |  | Integration by Parts | [Worksheet](/duke/classworksheets106Lpdfs/8-1.pdf) | 02/22/27 |  | [Parts](https://www.khanacademy.org/math/ap-calculus-bc/bc-integration-new/bc-6-11/v/deriving-integration-by-parts-formula) |
+| 8-1 | 02/22/27 |  | Integration Practice | [Worksheet](/duke/classworksheets106Lpdfs/8-2.pdf) | 03/01/27 |  |  |
+| Lab: | 02/23/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
+| 8-2 | 02/24/27 |  | Integration Practice (*continued*) | *See 8-1!* | 03/01/27 |  |  |
 | Lab: | 02/25/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) | Take-Home 1 | 03/05/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
-| 8-3 | 02/26/27 |  | Integration Practice (cont) | *See 8-1* | 03/01/27 |  |  |
-| 9-1 | 03/01/27 |  | Integrating to Infinity | [Worksheet](/duke/classworksheets106Lpdfs/9-1.pdf) | 03/01/27 |  | [Improper Integrals](https://www.khanacademy.org/math/integral-calculus/ic-integration/ic-improper-integrals/v/divergent-improper-integral) |
-| Lab: | 03/02/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
-| 9-2 | 03/03/27 |  | Integrals with Discontinuities | [Worksheet](/duke/classworksheets106Lpdfs/9-2.pdf) | 03/15/27 | No Quiz! |  |
-| Lab: | 03/04/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  | Short Report | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
-| 9-3 | 03/05/27 |  | Integrals with Discontinuities (cont.) | See 9-1! |  |  |  |
+| 8-3 | 02/26/27 |  | Integrating to Infinity | [Worksheet](/duke/classworksheets106Lpdfs/9-1.pdf) | 03/01/27 |  | [Improper Integrals](https://www.khanacademy.org/math/integral-calculus/ic-integration/ic-improper-integrals/v/divergent-improper-integral) |
+| 9-1 | 03/01/27 |  | Integrals with Discontinuities | [Worksheet](/duke/classworksheets106Lpdfs/9-2.pdf) | 03/15/27 | *No Quiz today!* |  |
+| Lab: | 03/02/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) | Report: Short Report (*Group*) | 03/17/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
+| 9-2 | 03/03/27 |  | Integrals with Discontinuities (*continued*) | *See 9-1!* |  |  |  |
+| Lab: | 03/04/27 |  | *NO LAB* |  |  |  |  |
+| 9-3 | 03/05/27 |  | Catch Up / Review Day |  |  |  |  |
 | 10-1 | 03/08/27 |  | *Spring Break* |  |  |  |  |
 | 10-2 | 03/10/27 |  | *Spring Break* |  |  |  |  |
 | 10-3 | 03/12/27 |  | *Spring Break* |  |  |  |  |
@@ -184,7 +184,7 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | Lab: | 04/01/27 |  | [Euler's Method](/duke/labs106.2018pdfs/Lab10.Eulers.Method.pdf) | Report: Short Report (*Group*) | 04/09/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1Uh7IwAZVf6JFu9Is6n2oMVfCD47hi2rmNH9g4YbsCtc/edit?usp=sharing) |  |
 | 13-3 | 04/02/27 |  | *Workday for worksheets 13-1 and 13-2* |  | *See 13-1 and 13-2!* |  |  |
 | 14-1 | 04/05/27 |  | Heating and Mixing: Advanced Applications | [Worksheet](/duke/classworksheets106Lpdfs/14-1.pdf) | 04/12/27 | *No Quiz today!* |  |
-| Lab: | 04/06/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  | 04/16/27 |  |  |
+| Lab: | 04/06/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  |  |  |  |
 | 14-2 | 04/07/27 |  | The Logistic Model for Population | [Worksheet](/duke/classworksheets106Lpdfs/14-2.pdf) | 04/12/27 |  | [The Logistic Model](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/logistic-differential-equation/v/modeling-population-with-differential-equations) |
 | Lab: | 04/08/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  |  |  |  |
 | 14-3 | 04/09/27 |  | The Logistic Model for Population (cont.) |  | *See 14-2!* |  |  |
