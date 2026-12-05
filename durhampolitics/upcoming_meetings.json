@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T22:24:46.690147+00:00",
+  "updated_at": "2026-12-05T22:13:45.029924+00:00",
   "portals": {
     "bocc": "https://durhamcounty.legistar.com/Calendar.aspx",
     "city": "https://www.durhamnc.gov/Calendar.aspx",
@@ -57,6 +57,14 @@
       "time_et": "06:00 PM",
       "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=11122",
       "source": "city_rss_calendar"
+    },
+    {
+      "body_id": "dps",
+      "title": "DPS Board of Education Regular Meeting | Closed Session at 6:00 PM",
+      "date": "2026-12-09",
+      "time_et": "07:00 PM",
+      "agenda_url": "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=36030397",
+      "source": "dps_simbli"
     },
     {
       "body_id": "city",
