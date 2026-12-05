@@ -134,15 +134,15 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | Lab: | 01/19/27 |  | [Modeling with Trig Functions](/duke/labs106.2018pdfs/Lab2.Trig.Models.pdf) | Report: Global Warming (*Group*) | 01/27/27 |  |  |
 | 3-2 | 01/20/27 |  | Differentiating Inverse Trigonometric Functions | [Worksheet](/duke/classworksheets106Lpdfs/3-2.pdf) | 01/25/27 |  | [Differentiating Inverse Trig Functions](https://www.khanacademy.org/math/calculus-1/cs1-derivatives-chain-rule-and-other-advanced-topics#cs1-derivatives-of-inverse-trigonometric-functions) |
 | Lab: | 01/21/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) |  | 01/29/27 |  |  |
-| 3-3 | 01/22/27 |  | Trig Related Rates | [Worksheet](/duke/classworksheets106Lpdfs/3-3.pdf) | 01/25/27 | [Test 1 Practice](/duke/106Lmaterials/Spring26InClass1PracticeProblems.pdf) [Solutions](/duke/106Lmaterials/Spring26InClass1PracticeProblems-solutions.pdf) | [Trig Related Rates](https://www.khanacademy.org/math/differential-calculus/dc-context-app/dc-related-rates-intro/v/related-rates-example-with-trigonometry?modal=1) |
-| 4-1 | 01/25/27 |  | [Position from Acceleration](/duke/classworksheets106Lpdfs/4-1.pdf) |  | 02/01/27 |  |  |
+| 3-3 | 01/22/27 |  | Trig Related Rates | [Worksheet](/duke/classworksheets106Lpdfs/3-3.pdf) | 01/25/27 |  | [Trig Related Rates](https://www.khanacademy.org/math/differential-calculus/dc-context-app/dc-related-rates-intro/v/related-rates-example-with-trigonometry?modal=1) |
+| 4-1 | 01/25/27 |  | Position from Acceleration | [Worksheet](/duke/classworksheets106Lpdfs/4-1.pdf) | 02/01/27 |  |  |
 | Lab: | 01/26/27 |  | [Newton's Laws of Motion](/duke/labs106.2018pdfs/Lab3.Newtons.Law.of.Motion.pdf) | Report: Understanding Gravity (*Group*) | 02/03/27 |  |  |
 | 4-2 | 01/27/27 |  | Areas Under Curves: Distance from Velocity | [Worksheet](/duke/classworksheets106Lpdfs/4-2.pdf) | 02/01/27 |  |  |
 | Lab: | 01/28/27 |  | [Sums and Sigma Notation](/duke/labs106.2018pdfs/Lab4.Sums.pdf) |  |  |  | [Sigma Notation](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/v/sigma-notation-sum?modal=1) |
 | **4-3** | **01/29/27** |  | Areas Under Curves: Distance from Velocity (ctd.) | *See 4-2!* |  |  |  |
 | 5-1 | 02/01/27 |  | SNOW DAY! |  |  |  |  |
 | Lab: | 02/02/27 |  | [Sums and Sigma Notation](/duke/labs106.2018pdfs/Lab4.Sums.pdf) | Sums and Sigma Notation Quiz (Individual) | 02/04/27 |  | [Riemann Sums with Sigma](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/v/generalizing-a-left-riemann-sum-with-equally-spaced-rectangles?modal=1) |
-| 5-2 | 02/03/27 |  | Big Assignment 1 In-Class part | Material: Day 1-2 - Day 3-3 |  |  |  |
+| 5-2 | 02/03/27 |  | Midterm 1 | Material: Day 1-2 - Day 3-3 |  |  |  |
 | Lab: | 02/04/27 |  | *NO LAB* |  |  |  |  |
 | 5-3 | 02/05/27 |  | Left- and Right-Hand Sums | [Worksheet](/duke/classworksheets106Lpdfs/5-3.pdf) | 02/08/27 |  | [Riemann Sums](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/v/simple-riemann-approximation-using-rectangles) |
 | 6-1 | 02/08/27 |  | From (Riemann Sums) to Definite Integrals | [Worksheet](/duke/classworksheets106Lpdfs/6-1.pdf) | 02/15/27 |  |  |
@@ -158,18 +158,18 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | 8-1 | 02/22/27 |  | Integration by Parts | [Worksheet](/duke/classworksheets106Lpdfs/8-1.pdf) | 03/01/27 |  | [Parts](https://www.khanacademy.org/math/ap-calculus-bc/bc-integration-new/bc-6-11/v/deriving-integration-by-parts-formula) |
 | Lab: | 02/23/27 |  | [Average Value of a Function](/duke/labs106.2018pdfs/Lab6.Average.Value.pdf) | Report: Short Report (Group) | 03/03/27 |  |  |
 | 8-2 | 02/24/27 |  | Integration Practice | [Worksheet](/duke/classworksheets106Lpdfs/8-2.pdf) | 03/01/27 |  |  |
-| Lab: | 02/25/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) | Big Assignment Take Home 1 | 03/05/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
+| Lab: | 02/25/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) | Take-Home 1 | 03/05/27 | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
 | 8-3 | 02/26/27 |  | Integration Practice (cont) | *See 8-1* | 03/01/27 |  |  |
 | 9-1 | 03/01/27 |  | Integrating to Infinity | [Worksheet](/duke/classworksheets106Lpdfs/9-1.pdf) | 03/01/27 |  | [Improper Integrals](https://www.khanacademy.org/math/integral-calculus/ic-integration/ic-improper-integrals/v/divergent-improper-integral) |
 | Lab: | 03/02/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  |  | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
 | 9-2 | 03/03/27 |  | Integrals with Discontinuities | [Worksheet](/duke/classworksheets106Lpdfs/9-2.pdf) | 03/15/27 | No Quiz! |  |
-| Lab: | 03/04/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  | Short Report | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing)<br /><br />[Midterm 2 Practice Problems](/duke/106Lmaterials/Spring26InClass2PracticeProblems.pdf)<br /><br />[Midterm 2 Practice Problems Solutions](/duke/106Lmaterials/Spring26InClass2PracticeProblems-solutions.pdf) |  |
+| Lab: | 03/04/27 |  | [Quantities of Varying Density](/duke/labs106.2018pdfs/Lab7.Varying.Density.pdf) |  | Short Report | [Spreadsheet](https://docs.google.com/spreadsheets/d/1KH80yKVTolUzPdpL4KDU8k9C2-nbXlh6WYyZsGswR7k/edit?usp=sharing) |  |
 | 9-3 | 03/05/27 |  | Integrals with Discontinuities (cont.) | See 9-1! |  |  |  |
 | 10-1 | 03/08/27 |  | *Spring Break* |  |  |  |  |
 | 10-2 | 03/10/27 |  | *Spring Break* |  |  |  |  |
 | 10-3 | 03/12/27 |  | *Spring Break* |  |  |  |  |
 | 11-1 | 03/15/27 |  | Intro to Differential Equations Part I | [Worksheet](/duke/classworksheets106Lpdfs/11-1.pdf) | 03/22/27 |  | [Intro to Differential Equations](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations#differential-equations-intro) |
-| Lab: | 03/16/27 |  | Big Assignment 2 In-class part | Material: day 4-1 to day 8-3 |  |  |  |
+| Lab: | 03/16/27 |  | Midterm 2 | Material: day 4-1 to day 8-3 |  |  |  |
 | 11-2 | 03/17/27 |  | Intro to Differential Equations Part II | [Worksheet](/duke/classworksheets106Lpdfs/11-2.pdf) | *See 11-1!* |  |  |
 | Lab: | 03/18/27 |  | [Growth and Decay](/duke/labs106.2018pdfs/Lab8.Growth.and.Decay.pdf) | *Individual submission* of lab | 03/24/27 |  |  |
 | 11-3 | 03/19/27 |  | Slope Fields | [Worksheet](/duke/classworksheets106Lpdfs/11-3.pdf) | 03/22/27 |  | [Slope Fields](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/slope-fields/v/creating-a-slope-field?modal=1) |
@@ -186,14 +186,14 @@ Following each class or lab session, the 'Lecture Video and Summary' column belo
 | 14-1 | 04/05/27 |  | Heating and Mixing: Advanced Applications | [Worksheet](/duke/classworksheets106Lpdfs/14-1.pdf) | 04/12/27 | *No Quiz today!* |  |
 | Lab: | 04/06/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  | 04/16/27 |  |  |
 | 14-2 | 04/07/27 |  | The Logistic Model for Population | [Worksheet](/duke/classworksheets106Lpdfs/14-2.pdf) | 04/12/27 |  | [The Logistic Model](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations/logistic-differential-equation/v/modeling-population-with-differential-equations) |
-| Lab: | 04/08/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) | [Practice Problems for in-class test 3](/duke/106Lmaterials/Spring26InClass3PracticeProblems.pdf)<br><br><br /><br />[Solutions](/duke/106Lmaterials/Spring26InClass3PracticeProblems-solutions.pdf) |  |  |  |
+| Lab: | 04/08/27 |  | [Chemical Rates](/duke/labs106.2018pdfs/Lab11.Chemical.Rates.pdf) |  |  |  |  |
 | 14-3 | 04/09/27 |  | The Logistic Model for Population (cont.) |  | *See 14-2!* |  |  |
 | 15-1 | 04/12/27 |  | Populations Models with Migration | [Worksheet](/duke/classworksheets106Lpdfs/15-1.pdf) | 04/19/27 |  |  |
 | Lab: | 04/13/27 |  | [Logistic Model with Harvesting](/duke/labs106.2018pdfs/Lab12.Harvesting.Logistic.Populations.pdf) |  |  | [Applet](/duke/applets/logistic/) |  |
 | 15-2 | 04/14/27 |  | Populations Models with Migration (cont.) |  | *See 15-1* |  |  |
 | Lab: | 04/15/27 |  | [Logistic Model with Harvesting](/duke/labs106.2018pdfs/Lab12.Harvesting.Logistic.Populations.pdf) | Report: Short Report (*Group*) | 04/23/27 | [Applet](/duke/applets/logistic/) <br /> |  |
 | 15-3 | 04/16/27 |  | The Logistic Model – Applications | [Worksheet](/duke/classworksheets106Lpdfs/15-3.pdf) | 04/21/27 |  |  |
-| 16-1 | 04/19/27 |  | Big Assignment 3 In-class part | Material: Day 9-1 to Day 14-3 |  | *No Quiz today!* |  |
+| 16-1 | 04/19/27 |  | Midterm 3 | Material: Day 9-1 to Day 14-3 |  | *No Quiz today!* |  |
 | Lab: | 04/20/27 |  | [Logistic Model with Harvesting](/duke/labs106.2018pdfs/Lab12.Harvesting.Logistic.Populations.pdf) |  |  | [Applet](/duke/applets/logistic/) |  |
 | 16-2 | 04/21/27 |  | Course Evaluations |  |  |  |  |
 
