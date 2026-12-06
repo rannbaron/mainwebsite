@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T22:13:45.029924+00:00",
+  "updated_at": "2026-12-06T22:18:34.971959+00:00",
   "portals": {
     "bocc": "https://durhamcounty.legistar.com/Calendar.aspx",
     "city": "https://www.durhamnc.gov/Calendar.aspx",
@@ -25,14 +25,6 @@
       "time_et": "07:00 PM",
       "agenda_url": "https://www.durhamnc.gov/Calendar.aspx?EID=10439",
       "source": "city_rss_calendar"
-    },
-    {
-      "body_id": "bocc",
-      "title": "Board of County Commissioners",
-      "date": "2026-12-07",
-      "time_et": "9:00 AM",
-      "agenda_url": "https://durhamcounty.legistar1.com/durhamcounty/meetings/2026/12/1481_A_Board_of_County_Commissioners_26-12-07_Meeting_Agenda.pdf",
-      "source": "legistar_api"
     },
     {
       "body_id": "planning",
