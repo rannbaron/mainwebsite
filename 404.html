@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Page Not Found — rannbar-on.com</title>
+  <script>
+    (function () {
+      var p = window.location.pathname || "";
+      var tail = (window.location.search || "") + (window.location.hash || "");
+      if (p === "/durhampolitics" || p.indexOf("/durhampolitics/") === 0 || p === "/durhampolitics.html") {
+        var destPath = p === "/durhampolitics.html" ? "/durhampolitics/" : p;
+        window.location.replace("https://politics.rannbar-on.com" + destPath + tail);
+        return;
+      }
+      if (p === "/beta" || p.indexOf("/beta/") === 0) {
+        var rest = p.slice(5);
+        window.location.replace("https://politics.rannbar-on.com/durhampolitics/beta" + (rest || "/") + tail);
+        return;
+      }
+    })();
+  </script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#090d16;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">
+  <div>
+    <h1 style="margin:0 0 12px;">404 — Page Not Found</h1>
+    <p style="margin:0 0 16px;color:#94a3b8;">If you were looking for the Durham Politics Tracker, it has moved to <a href="https://politics.rannbar-on.com/durhampolitics/" style="color:#60a5fa;">politics.rannbar-on.com</a>.</p>
+    <p><a href="/" style="color:#60a5fa;">Return to rannbar-on.com</a></p>
+  </div>
+</body>
+</html>
