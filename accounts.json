@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-27T15:06:41.699044+00:00",
-  "total": 7,
+  "updated_at": "2026-12-07T15:38:45.504365+00:00",
+  "total": 1,
   "accounts": [
     {
       "id": 1,
@@ -14,90 +14,6 @@
       ],
       "status": "APPROVED",
       "created_at": "2026-11-05T17:09:46.920856+00:00",
-      "last_login": null
-    },
-    {
-      "id": 2,
-      "username": "mekopac",
-      "full_name": "Matt Kopac",
-      "email": "mekopac@gmail.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-26T17:25:16.995810+00:00",
-      "last_login": null
-    },
-    {
-      "id": 3,
-      "username": "charliereece",
-      "full_name": "Charlie Reece",
-      "email": "charliereece@gmail.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-26T17:30:53.762607+00:00",
-      "last_login": null
-    },
-    {
-      "id": 4,
-      "username": "@nidaallam",
-      "full_name": "Nida Allam",
-      "email": "nida@nidaallam.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-26T18:12:00.000000+00:00",
-      "last_login": null
-    },
-    {
-      "id": 5,
-      "username": "beyerland",
-      "full_name": "Natalie Beyer",
-      "email": "natalie.beyer@gmail.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-26T19:49:40.000000+00:00",
-      "last_login": null
-    },
-    {
-      "id": 6,
-      "username": "carlrist",
-      "full_name": "Carl Rist",
-      "email": "carlrist62@gmail.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-27T15:06:41.699044+00:00",
-      "last_login": null
-    },
-    {
-      "id": 7,
-      "username": "jborden",
-      "full_name": "Jeremy Borden",
-      "email": "borden.jeremy@gmail.com",
-      "privilege_level": 2,
-      "privilege_name": "Standard Member",
-      "allowed_pages": [
-        "/durhampolitics"
-      ],
-      "status": "APPROVED",
-      "created_at": "2026-11-27T15:06:41.699044+00:00",
       "last_login": null
     }
   ],
@@ -142,5 +58,6 @@
       "route": "/dashboard/accounts",
       "title": "User Administration Console"
     }
-  ]
+  ],
+  "note": "Durham Politics Tracker access is now managed server-side via Cloudflare Access (Zero Trust)."
 }
