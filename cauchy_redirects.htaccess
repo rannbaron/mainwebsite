@@ -1,0 +1,23 @@
+# Apache redirects for https://services.math.duke.edu/~rann/ (and sites.math.duke.edu/~rann/)
+# Transparently redirects ONLY pages/assets migrated to https://rannbar-on.com/duke/
+# Unrelated pages (e.g. status.html, status.json, ncga_status.json, interactive_map.html,
+# or any future standalone files) are NOT redirected and continue to be served directly.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /~rann/
+
+  # Case-normalization redirects for common capitalized course project URLs
+  RewriteRule ^project/106Lmaterials(/.*)?$ https://rannbar-on.com/duke/project/106lmaterials$1 [R=301,L]
+  RewriteRule ^project/105Lmaterials(/.*)?$ https://rannbar-on.com/duke/project/105lmaterials$1 [R=301,L]
+
+  # Root homepage and site index/feed files
+  RewriteRule ^(?:index\.html)?$ https://rannbar-on.com/duke/ [R=301,L]
+  RewriteRule ^(index\.xml|index\.json|sitemap\.xml)$ https://rannbar-on.com/duke/$1 [R=301,L]
+
+  # All migrated Dukewebsite directories and subpages
+  RewriteRule ^(project|105Lmaterials|105lmaterials|105l106lpostcovid|105lmaterials\.fall20|105lspring20syllabus|105lsyllabus|105lsyllabus\.spring20|105lsyllabusfall19|105lsyllabusfall20|106Lmaterials|106lmaterials|106lmaterials\.spring21|106lmaterials\.spring22|106lsyllabus|106lsyllabus\.fall19|106lsyllabus\.spring20|106lsyllabusspring20|218labs|218lmaterials|218materials|218pdfs|classworksheets105Lpdfs|classworksheets106Lpdfs|classworksheets105\.2018pdfs|classworksheets106\.2018pdfs|labs105\.2018pdfs|labs106\.2018pdfs|applets|teachingphilosophy|videoproject|contractrenewal|author|authors|categories|en|post|public|publication|publication_types|tag|tags|talk)(/.*)?$ https://rannbar-on.com/duke/$1$2 [R=301,L]
+
+  # Migrated standalone static files
+  RewriteRule ^(cv\.pdf|gradescopelogin\.png|gradescopesubresub\.png|trigmodelsQ1answer\.png|hw2solns\.pdf|hw3solns\.pdf)$ https://rannbar-on.com/duke/$1 [R=301,L]
+</IfModule>
