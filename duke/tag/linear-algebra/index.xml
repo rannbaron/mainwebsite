@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Linear Algebra | Rann Bar-On</title>
+    <title>Linear-Algebra | Rann Bar-On</title>
     <link>https://rannbar-on.com/duke/tag/linear-algebra/</link>
       <atom:link href="https://rannbar-on.com/duke/tag/linear-algebra/index.xml" rel="self" type="application/rss+xml" />
-    <description>Linear Algebra</description>
+    <description>Linear-Algebra</description>
     <generator>HugoBlox Kit (https://hugoblox.com)</generator><language>en</language><lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
     <image>
       <url>https://rannbar-on.com/duke/media/icon_hu_2dc8a7743be9bda7.png</url>
-      <title>Linear Algebra</title>
+      <title>Linear-Algebra</title>
       <link>https://rannbar-on.com/duke/tag/linear-algebra/</link>
     </image>
     
