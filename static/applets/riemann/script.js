@@ -122,6 +122,12 @@ const formatVal = (val) => {
     return Number(val.toPrecision(parseInt(ui.sig.value) || 4)).toString();
 };
 
+const formatSignedVal = (val) => {
+    const str = formatVal(val);
+    if (str === "Undefined" || str === "0") return str;
+    return val > 0 ? `+${str}` : str;
+};
+
 function updateLayoutVisibility() {
     ['LHS', 'RHS', 'MPS'].forEach(t => $(`wrapper${t}`).style.display = ui[t.toLowerCase()].checked ? 'block' : 'none');
     let count = [ui.lhs.checked, ui.rhs.checked, ui.mps.checked].filter(Boolean).length;
@@ -221,7 +227,7 @@ class Plot {
         }
 
         // Curve
-        this.currentErr = Math.abs(trueArea - this.currentSum);
+        this.currentErr = this.currentSum - trueArea;
         this.ctx.strokeStyle = AppUtils.isDarkMode ? '#f8f9fa' : '#212529'; this.ctx.lineWidth = 2.5; this.ctx.beginPath();
         for(let px = 0, first = true; px <= w; px+=2) {
             let y = f(bnds.xMin + (px/w)*(bnds.xMax - bnds.xMin));
@@ -229,7 +235,7 @@ class Plot {
         }
         this.ctx.stroke();
 
-        this.statsDiv.innerHTML = `<div style="color:${this.color}; font-weight:bold;">Area ≈ ${formatVal(this.currentSum)}</div><div style="font-size:0.9em; color:var(--text-color); margin-top:4px;">Error: ${formatVal(this.currentErr)}</div>`;
+        this.statsDiv.innerHTML = `<div style="color:${this.color}; font-weight:bold;">Area ≈ ${formatVal(this.currentSum)}</div><div style="font-size:0.9em; color:var(--text-color); margin-top:4px;">Error: ${formatSignedVal(this.currentErr)}</div>`;
         this.hud.style.display = window.isConsolidated ? 'none' : 'flex';
         if (!window.isConsolidated) this.positionHUD(w, h, bnds, sY);
         this.ctx.restore(); 
@@ -265,7 +271,7 @@ function updateConsolidatedHUD() {
     $('sumsConsolidated').innerHTML = plots.map(p => `
         <div style="text-align: center; ${p.type !== 'LHS' ? 'border-left: 1px solid var(--border-light); padding-left: 15px;' : ''}">
             <div style="color: var(--color-${p.type.toLowerCase()}); font-size: 1.1em; font-weight: bold;">${p.type} ≈ ${formatVal(p.currentSum)}</div>
-            <div style="color: ${errCol}; font-size: 0.85em;">Err: ${formatVal(p.currentErr)}</div>
+            <div style="color: ${errCol}; font-size: 0.85em;">Err: ${formatSignedVal(p.currentErr)}</div>
         </div>
     `).join('');
     $('trueAreaConsolidated').innerHTML = `<span style="color: var(--text-main); font-weight: bold;">True Area ≈ ${formatVal(trueArea)}</span>`;
